@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/format";
+import QuickQuestions from "@/components/chat/QuickQuestions";
 
 export interface Message {
   id: string;
@@ -27,6 +28,7 @@ export default function ChatRoom({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // 실시간 구독: 새 메시지 + 읽음 표시 변경
   useEffect(() => {
@@ -112,8 +114,15 @@ export default function ChatRoom({
         })}
         <div ref={bottomRef} />
       </div>
-      <form onSubmit={send} className="flex gap-2 border-t bg-white p-2">
+      <QuickQuestions
+        onPick={(q) => {
+          setText(q);
+          inputRef.current?.focus();
+        }}
+      />
+      <form onSubmit={send} className="flex gap-2 bg-white p-2">
         <input
+          ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={2000}

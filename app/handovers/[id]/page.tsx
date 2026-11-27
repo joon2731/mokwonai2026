@@ -13,6 +13,7 @@ import { formatDate, formatDateTime, toDateString } from "@/lib/format";
 import { DEAL_TYPE_LABEL, type DealType } from "@/lib/types";
 import SubmitButton from "@/components/SubmitButton";
 import ProrationCalculator from "@/components/ProrationCalculator";
+import LandlordProof from "@/components/handover/LandlordProof";
 import { advanceHandover, toggleChecklist } from "../actions";
 
 type Handover = {
@@ -33,7 +34,20 @@ type Handover = {
   } | null;
   owner: { nickname: string } | null;
   seeker: { nickname: string } | null;
+  landlord_proof_path: string | null;
+  landlord_proof_uploaded_at: string | null;
+  landlord_proof_uploaded_by: string | null;
 };
+
+/** 집주인 동의 증빙을 보여주는 단계 (집주인 연락 이후) / 올릴 수 있는 단계 */
+const PROOF_VISIBLE: HandoverStatus[] = [
+  "landlord_contacted",
+  "landlord_approved",
+  "contract_signed",
+  "move_in_scheduled",
+  "completed",
+];
+const PROOF_UPLOADABLE: HandoverStatus[] = ["landlord_contacted", "landlord_approved", "contract_signed"];
 
 export default async function HandoverDetailPage({
   params,
@@ -50,7 +64,7 @@ export default async function HandoverDetailPage({
   const { data } = await supabase
     .from("handovers")
     .select(
-      "id, status, owner_id, seeker_id, move_in_date, cancelled_reason, listing:listings(id, title, deal_type, address_public, deposit, monthly_rent, maintenance_fee), owner:profiles!handovers_owner_id_fkey(nickname), seeker:profiles!handovers_seeker_id_fkey(nickname)",
+      "id, status, owner_id, seeker_id, move_in_date, cancelled_reason, landlord_proof_path, landlord_proof_uploaded_at, landlord_proof_uploaded_by, listing:listings(id, title, deal_type, address_public, deposit, monthly_rent, maintenance_fee), owner:profiles!handovers_owner_id_fkey(nickname), seeker:profiles!handovers_seeker_id_fkey(nickname)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -79,6 +93,13 @@ export default async function HandoverDetailPage({
       .eq("seeker_id", h.seeker_id)
       .maybeSingle(),
   ]);
+
+  // 집주인 동의 증빙: 비공개 버킷이라 10분짜리 서명 URL 로만 보여준다
+  const proofUrl = h.landlord_proof_path
+    ? (await supabase.storage.from("handover-proofs").createSignedUrl(h.landlord_proof_path, 600)).data?.signedUrl ??
+      null
+    : null;
+  const showProof = PROOF_VISIBLE.includes(h.status) || !!h.landlord_proof_path;
 
   const currentItems = (checklist ?? []).filter((c) => c.stage === h.status);
   const allChecked = currentItems.every((c) => c.owner_checked && c.seeker_checked);
@@ -248,6 +269,17 @@ export default async function HandoverDetailPage({
             </form>
           </details>
         </section>
+      )}
+
+      {h.listing && showProof && (
+        <LandlordProof
+          handoverId={h.id}
+          dealType={h.listing.deal_type}
+          imageUrl={proofUrl}
+          uploadedAt={h.landlord_proof_uploaded_at}
+          uploaderName={h.landlord_proof_uploaded_by ? (nick(h.landlord_proof_uploaded_by) ?? null) : null}
+          canUpload={PROOF_UPLOADABLE.includes(h.status)}
+        />
       )}
 
       {h.listing && h.status !== "cancelled" && (

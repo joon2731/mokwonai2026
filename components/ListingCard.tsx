@@ -3,7 +3,14 @@ import type { Listing } from "@/lib/types";
 import { DEAL_TYPE_LABEL } from "@/lib/types";
 import { firstPhoto, formatManwon, photoUrl, remainingLabel } from "@/lib/format";
 
-export default function ListingCard({ listing }: { listing: Listing }) {
+export default function ListingCard({
+  listing,
+  distanceLabel,
+}: {
+  listing: Listing;
+  /** 학교 주변 필터 사용 시: "목원대에서 약 650m (도보 13분)" */
+  distanceLabel?: string;
+}) {
   const photo = firstPhoto(listing.listing_photos);
   return (
     <Link href={`/listings/${listing.id}`} className="card flex gap-3 p-3 transition hover:shadow-md">
@@ -34,6 +41,11 @@ export default function ListingCard({ listing }: { listing: Listing }) {
         <p className="truncate text-xs text-gray-500">
           {listing.room_type} · {listing.address_public} · {remainingLabel(listing.lease_end_date)}
         </p>
+        {distanceLabel && (
+          <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">
+            🚶 {distanceLabel}
+          </p>
+        )}
       </div>
     </Link>
   );

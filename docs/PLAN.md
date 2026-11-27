@@ -79,13 +79,16 @@ requested(입주 희망자 요청)
 - ✅ 필드: 거래 유형(승계/전대), 공개 주소(동 단위), 상세주소(별도 테이블, 교대 수락 후 공개), 위도/경도, 방 종류, 보증금, 월세, 관리비, 계약 만료일, **남은 기간(자동 계산)**, 입주 가능일, 면적, 층, 옵션(체크박스), 사진 최대 10장, 설명, 집주인 사전 협의 여부
 - ✅ 상태: `draft → pending_verification → active → matched → closed` (+ `hidden`)
 - 🔄 지도: 카카오맵 대신 **Leaflet + OpenStreetMap** (API 키 없이 바로 시연 가능). 위치는 주소 검색 대신 **지도를 클릭해서 지정**. 카카오맵으로 바꾸려면 `components/map/LeafletMap.tsx`만 교체. 마커 클러스터링 ⏳
-- ✅ 검색 필터: 거래 유형, 보증금·월세 최대, 남은 기간(1~3/3~6/6~12개월/1년 이상), 입주 가능일, 인증 매물만 — 지역/지도 범위 필터 ⏳
+- ✅ 검색 필터: 거래 유형, 보증금·월세 최대, 남은 기간(1~3/3~6/6~12개월/1년 이상), 입주 가능일, 인증 매물만 — 지도 범위 필터 ⏳
+- ✅ **학교 주변 필터** (대학생 타겟): `lib/universities.ts`의 대전권 대학 6곳(목원대·충남대·배재대·한밭대·KAIST·우송대) 중 선택 → 반경 500m/1km/2km/전체. 지도는 학교로 부드럽게 이동(`flyTo`), 🎓 학교 핀과 반투명 반경 원(`L.circle`) 표시, 목록은 반경 안 매물만 가까운 순. 카드에 "목원대에서 약 210m (도보 5분)" 배지 (`lib/geo.ts`: Haversine 직선거리 × 1.3 보정, 도보 시속 4km). 선택값은 URL(`?uni=&radius=`)에 저장
+- ✅ 등록 일정 검증: 입주 가능일은 계약 만료일보다 **이전**이어야 함(zod + 폼 실시간 표시 + DB CHECK 제약), 잔여 기간 30일 미만이면 경고 배너
 - ✅ 찜하기 (`/favorites`)
 
 ### 3-2. 1:1 채팅
 - ✅ 매물 단위로 대화방 생성 (unique(listing_id, seeker_id)), `start_conversation` RPC로만 생성
 - ✅ Supabase Realtime 실시간 수신, 읽음 표시, 대화 목록의 안 읽은 개수 — 이미지 전송 ⏳
 - ✅ 채팅방 상단에 매물 요약 카드 + "교대 요청하기" 버튼 (매물 잠금 시 비활성화 + 안내 배너)
+- ✅ 입력창 위 **빠른 질문 칩** 4종(사전 협의 여부, 관리비 포함 항목, 방 보기 일정, 조건 조율) — 누르면 입력창에 채워져 고쳐서 보낼 수 있음
 - ⏳ 신고/차단
 
 ### 3-3. 실거주자 인증
@@ -98,6 +101,7 @@ requested(입주 희망자 요청)
 ### 3-4. 교대 진행 관리
 - ✅ 위 상태 머신 + 거래 유형별 체크리스트 + 단계 변경 이력(타임라인)
 - ✅ **월세·관리비 일할 계산기**: 입주일 기준으로 그 달 총 일수를 나눠 양도인/입주자 부담액 계산, 거래 유형별 보증금 안내
+- ✅ **집주인 동의 증빙**: 집주인 연락 ~ 계약 체결 단계에서 동의 문자/카톡 캡처·전대 동의서 사진을 비공개 버킷(`handover-proofs/{교대 id}/`)에 올리고 `handovers.landlord_proof_path`에 연결. 양도인·입주 희망자만 썸네일·확대 보기 (10분 서명 URL), 올린 기록은 타임라인에 남음
 - ⏳ 표준 양식 다운로드: 계약 양도 동의서, 전대 동의서 (PDF 템플릿)
 - ⏳ 상태 변경 알림 (사이트 내 알림 + 이메일, PWA 단계에서 웹 푸시)
 
@@ -131,7 +135,7 @@ requested(입주 희망자 요청)
 | `favorites` | user_id, listing_id (PK 복합), created_at |
 | `conversations` | id, listing_id, owner_id, seeker_id, last_message_at, created_at — unique(listing_id, seeker_id) |
 | `messages` | id, conversation_id, sender_id, body, read_at, created_at |
-| `handovers` | id, listing_id, owner_id, seeker_id, status, move_in_date, cancelled_reason, created_at, updated_at — 한 사람당 매물별 진행 중 교대 1개 (부분 unique index) |
+| `handovers` | id, listing_id, owner_id, seeker_id, status, move_in_date, cancelled_reason, landlord_proof_path, landlord_proof_uploaded_at, landlord_proof_uploaded_by, created_at, updated_at — 한 사람당 매물별 진행 중 교대 1개 (부분 unique index) |
 | `handover_events` | id, handover_id, actor_id, from_status, to_status, note, created_at (타임라인) |
 | `handover_checklist` | id, handover_id, **stage**, item_key, owner_checked, seeker_checked — unique(handover_id, item_key) |
 | `notifications` | ⏳ |
@@ -158,6 +162,7 @@ requested(입주 희망자 요청)
 | `advance_handover(id, to, note, move_in_date)` | 허용된 전이·진행 권한·현재 단계 체크리스트 양측 확인을 검사 후 처리. 매물 행을 잠가 동시 수락 방지. 수락 시 거래 유형별 체크리스트 생성 |
 | `toggle_checklist(item, checked)` | 본인 쪽 칸만, 현재 단계 항목만 체크 |
 | `get_listing_detail_address(listing)` | 상세주소 조회 (권한 없으면 null) |
+| `set_landlord_proof(id, path)` | 집주인 동의 증빙 경로 저장 (당사자만, 집주인 연락~계약 체결 단계, 그 교대 폴더 경로만) |
 
 **트리거** ✅
 
@@ -207,7 +212,7 @@ mokwonai2026/
 │  ├─ handover.ts             # 단계·체크리스트 문구 (DB 함수와 일치)
 │  ├─ demo.ts, format.ts, types.ts
 ├─ supabase/
-│  ├─ migrations/             # init → enhancement → trust_policy (순서대로)
+│  ├─ migrations/             # init → enhancement → trust_policy → campus_filter_and_ux (순서대로)
 │  └─ seed.sql                # 시연 데이터 (다시 실행하면 데모 데이터 초기화)
 ├─ public/manifest.webmanifest, icons/
 └─ middleware.ts              # 인증 세션 갱신, 로그인 필요 화면 보호

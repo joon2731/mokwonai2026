@@ -2,7 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { Circle, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
@@ -12,6 +12,14 @@ export interface MapPoint {
   lng: number;
   label: string;
   verified?: boolean;
+}
+
+/** 학교 주변 필터: 학교 위치와 반경(m, null 이면 원 없음) */
+export interface CampusFocus {
+  name: string;
+  lat: number;
+  lng: number;
+  radius: number | null;
 }
 
 // 기본 위치: 대전 서구 (목원대 인근)
@@ -47,6 +55,26 @@ function FitBounds({ points }: { points: MapPoint[] }) {
   return null;
 }
 
+const campusIcon = L.divIcon({
+  html: `<span class="campus-marker">🎓</span>`,
+  className: "",
+  iconSize: [0, 0],
+});
+
+/** 학교를 고르면 그 위치로 부드럽게 이동하고, 반경 원이 화면에 들어오게 맞춘다 */
+function FlyToCampus({ campus, radius }: { campus: CampusFocus; radius: number | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (radius) {
+      const bounds = L.latLng(campus.lat, campus.lng).toBounds(radius * 2 * 1.15);
+      map.flyToBounds(bounds, { duration: 0.8 });
+    } else {
+      map.flyTo([campus.lat, campus.lng], 14, { duration: 0.8 });
+    }
+  }, [map, campus.lat, campus.lng, radius]);
+  return null;
+}
+
 function ClickToPick({ onPick }: { onPick: (lat: number, lng: number) => void }) {
   useMapEvents({
     click(e) {
@@ -61,19 +89,24 @@ export default function LeafletMap({
   height = 260,
   picker,
   linkToListing = true,
+  campus,
 }: {
   points?: MapPoint[];
   height?: number;
   /** 지도를 클릭해 위치를 고르는 모드 (매물 등록) */
   picker?: { value: { lat: number; lng: number } | null; onPick: (lat: number, lng: number) => void };
   linkToListing?: boolean;
+  /** 학교 주변 필터: 학교 핀 + 반경 원 표시 */
+  campus?: CampusFocus | null;
 }) {
   const router = useRouter();
   const center: [number, number] = picker?.value
     ? [picker.value.lat, picker.value.lng]
-    : points[0]
-      ? [points[0].lat, points[0].lng]
-      : DEFAULT_CENTER;
+    : campus
+      ? [campus.lat, campus.lng]
+      : points[0]
+        ? [points[0].lat, points[0].lng]
+        : DEFAULT_CENTER;
 
   return (
     <div style={{ height }} className="overflow-hidden rounded-2xl">
@@ -82,7 +115,24 @@ export default function LeafletMap({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {!picker && <FitBounds points={points} />}
+        {!picker && !campus && <FitBounds points={points} />}
+        {campus && (
+          <>
+            <FlyToCampus campus={campus} radius={campus.radius} />
+            {campus.radius && (
+              <Circle
+                center={[campus.lat, campus.lng]}
+                radius={campus.radius}
+                pathOptions={{ color: "#1f63d6", weight: 2, fillColor: "#2f7cf6", fillOpacity: 0.12 }}
+              />
+            )}
+            <Marker position={[campus.lat, campus.lng]} icon={campusIcon} zIndexOffset={1000}>
+              <Tooltip direction="top" offset={[0, -14]} permanent>
+                {campus.name}
+              </Tooltip>
+            </Marker>
+          </>
+        )}
         {points.map((p) => (
           <Marker
             key={p.id}

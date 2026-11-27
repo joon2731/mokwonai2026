@@ -4,6 +4,10 @@ import type { Listing } from "@/lib/types";
 import { addMonths, formatManwon } from "@/lib/format";
 import ListingCard from "@/components/ListingCard";
 import MapView from "@/components/map/Map";
+import CampusFilter from "@/components/CampusFilter";
+import { Suspense } from "react";
+import { DEFAULT_RADIUS, findUniversity, radiusMeters } from "@/lib/universities";
+import { distanceLabel, formatDistance, haversineMeters } from "@/lib/geo";
 
 type SP = Record<string, string | undefined>;
 
@@ -36,8 +40,21 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   if (sp.availableBy && /^\d{4}-\d{2}-\d{2}$/.test(sp.availableBy)) q = q.lte("available_from", sp.availableBy);
 
   const { data, error } = await q;
-  const listings = (data ?? []) as Listing[];
-  const filtered = Object.values(sp).some(Boolean);
+  let listings = (data ?? []) as Listing[];
+
+  // 학교 주변 필터: 학교 좌표에서 반경 이내만, 가까운 순으로
+  const campus = findUniversity(sp.uni);
+  const radius = campus ? radiusMeters(sp.radius ?? DEFAULT_RADIUS) : null;
+  const distances = new Map<string, number>();
+  if (campus) {
+    listings.forEach((l) => distances.set(l.id, haversineMeters(campus, l)));
+    listings = listings
+      .filter((l) => radius === null || distances.get(l.id)! <= radius)
+      .sort((a, b) => distances.get(a.id)! - distances.get(b.id)!);
+  }
+
+  const { uni: _uni, radius: _radius, ...otherFilters } = sp;
+  const filtered = Object.values(otherFilters).some(Boolean);
 
   return (
     <main className="space-y-4 p-4">
@@ -53,6 +70,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </Link>
       </header>
 
+      <Suspense fallback={null}>
+        <CampusFilter />
+      </Suspense>
+
       <MapView
         points={listings.map((l) => ({
           id: l.id,
@@ -61,11 +82,15 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           label: `${formatManwon(l.deposit)}/${l.monthly_rent}`,
           verified: l.verified,
         }))}
+        campus={campus ? { name: campus.name, lat: campus.lat, lng: campus.lng, radius } : null}
       />
 
       <details className="card" open={filtered}>
         <summary className="cursor-pointer text-sm font-bold">🔍 검색 필터 {filtered && "(적용 중)"}</summary>
         <form className="mt-3 grid grid-cols-2 gap-3 text-sm">
+          {/* 학교 주변 필터는 위에서 고른 값을 그대로 유지 */}
+          {sp.uni && <input type="hidden" name="uni" value={sp.uni} />}
+          {sp.uni && sp.radius && <input type="hidden" name="radius" value={sp.radius} />}
           <label className="col-span-2">
             <span className="label">거래 유형</span>
             <select name="deal" defaultValue={sp.deal ?? ""} className="input">
@@ -110,16 +135,34 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </details>
 
       <section className="space-y-2">
-        <h2 className="text-sm font-bold text-gray-600">매물 {listings.length}개</h2>
+        <h2 className="text-sm font-bold text-gray-600">
+          {campus
+            ? `${campus.short} ${radius ? `${formatDistance(radius)} 이내` : "주변"} 매물 ${listings.length}개 · 가까운 순`
+            : `매물 ${listings.length}개`}
+        </h2>
         {error && <p className="card text-sm text-red-600">매물을 불러오지 못했어요: {error.message}</p>}
         {listings.length === 0 && !error && (
           <p className="card text-center text-sm text-gray-500">
-            조건에 맞는 매물이 아직 없어요.
-            <br />첫 번째로 방을 내놓아 보세요!
+            {campus && radius ? (
+              <>
+                {campus.short} {formatDistance(radius)} 안에는 아직 매물이 없어요.
+                <br />
+                반경을 넓혀 보세요.
+              </>
+            ) : (
+              <>
+                조건에 맞는 매물이 아직 없어요.
+                <br />첫 번째로 방을 내놓아 보세요!
+              </>
+            )}
           </p>
         )}
         {listings.map((l) => (
-          <ListingCard key={l.id} listing={l} />
+          <ListingCard
+            key={l.id}
+            listing={l}
+            distanceLabel={campus ? distanceLabel(campus.short, distances.get(l.id)!) : undefined}
+          />
         ))}
       </section>
     </main>

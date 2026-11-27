@@ -6,6 +6,7 @@ import DealTypeWizard from "@/components/DealTypeWizard";
 import { saveListing, type FormState } from "@/app/listings/actions";
 import { ROOM_OPTIONS, ROOM_TYPES, type Listing } from "@/lib/types";
 import { remainingLabel } from "@/lib/format";
+import { SHORT_LEASE_DAYS, SHORT_LEASE_MESSAGE, daysUntil, scheduleError } from "@/lib/validators/listing";
 
 export default function ListingForm({
   listing,
@@ -23,6 +24,11 @@ export default function ListingForm({
   const [leaseEnd, setLeaseEnd] = useState(listing?.lease_end_date ?? "");
   const [previews, setPreviews] = useState<string[]>([]);
   const remaining = useMemo(() => (leaseEnd ? remainingLabel(leaseEnd) : null), [leaseEnd]);
+  const [availableFrom, setAvailableFrom] = useState(listing?.available_from ?? "");
+  // 일정 정합성: 입주 가능일 < 계약 만료일, 잔여 기간 30일 미만이면 경고
+  const dateError = scheduleError(availableFrom, leaseEnd);
+  const leftDays = leaseEnd ? daysUntil(leaseEnd) : null;
+  const shortLease = leftDays !== null && leftDays < SHORT_LEASE_DAYS;
 
   return (
     <form
@@ -178,10 +184,20 @@ export default function ListingForm({
           </label>
           <label className="block">
             <span className="label">입주 가능일</span>
-            <input name="available_from" type="date" required defaultValue={listing?.available_from} className="input" />
+            <input
+              name="available_from"
+              type="date"
+              required
+              value={availableFrom}
+              onChange={(e) => setAvailableFrom(e.target.value)}
+              max={leaseEnd || undefined}
+              aria-invalid={!!dateError}
+              className={`input ${dateError ? "border-red-400 focus:border-red-500 focus:ring-red-100" : ""}`}
+            />
           </label>
         </div>
-        {remaining && <p className="text-sm font-bold text-brand-700">⏳ 계약 {remaining}</p>}
+        {dateError && <p className="text-sm font-semibold text-red-600">⚠️ {dateError}</p>}
+        {remaining && !dateError && <p className="text-sm font-bold text-brand-700">⏳ 계약 {remaining}</p>}
       </section>
 
       <section className="card space-y-3">
@@ -247,8 +263,17 @@ export default function ListingForm({
         )}
       </section>
 
+      {shortLease && (
+        <div role="alert" className="card border-2 border-amber-300 bg-amber-50 text-sm leading-relaxed text-amber-900">
+          ⏰ <b>{SHORT_LEASE_MESSAGE}</b>
+          <span className="mt-1 block text-xs text-amber-800">
+            계약 만료일까지 {(leftDays ?? 0) <= 0 ? "기간이 지났거나 오늘이에요" : `${leftDays}일 남았어요`}. 남은 기간이 짧으면
+            집주인과 정산·퇴실 일정을 먼저 맞춰 보세요.
+          </span>
+        </div>
+      )}
       {state.error && <p className="card text-sm font-semibold text-red-600">⚠️ {state.error}</p>}
-      <button disabled={pending} className="btn-primary w-full py-3 text-base">
+      <button disabled={pending || !!dateError} className="btn-primary w-full py-3 text-base">
         {pending ? "저장 중…" : listing ? "수정 완료" : "등록하고 실거주 인증하기 →"}
       </button>
     </form>

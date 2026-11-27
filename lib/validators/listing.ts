@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { ROOM_OPTIONS, ROOM_TYPES } from "@/lib/types";
+import { kstToday } from "@/lib/format";
+
+const AVAILABLE_BEFORE_END_MESSAGE = "입주 가능일은 계약 만료일보다 이전이어야 해요.";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "날짜를 선택해 주세요");
 const manwon = z.coerce.number().int("정수로 입력해 주세요").min(0, "0 이상이어야 해요").max(1_000_000);
@@ -28,9 +31,25 @@ export const listingSchema = z
     options: z.array(z.enum(ROOM_OPTIONS as [string, ...string[]])).default([]),
     landlord_consent: z.enum(["agreed", "not_yet"]),
   })
-  .refine((v) => v.available_from <= v.lease_end_date, {
-    message: "입주 가능일은 계약 만료일보다 빨라야 해요",
+  .refine((v) => v.available_from < v.lease_end_date, {
+    message: AVAILABLE_BEFORE_END_MESSAGE,
     path: ["available_from"],
   });
 
 export type ListingInput = z.infer<typeof listingSchema>;
+
+/** 입주 가능일 ≥ 계약 만료일이면 오류 메시지, 아니면 null (폼에서 실시간 표시용) */
+export function scheduleError(availableFrom: string, leaseEnd: string) {
+  if (!availableFrom || !leaseEnd) return null;
+  return availableFrom < leaseEnd ? null : AVAILABLE_BEFORE_END_MESSAGE;
+}
+
+/** 오늘(한국 시간)부터 계약 만료일까지 남은 일수 */
+export function daysUntil(leaseEnd: string) {
+  const end = new Date(leaseEnd + "T00:00:00").getTime();
+  return Math.round((end - kstToday().getTime()) / 86_400_000);
+}
+
+export const SHORT_LEASE_DAYS = 30;
+export const SHORT_LEASE_MESSAGE =
+  "잔여 계약 기간이 1개월 미만입니다. 단기 전대/승계 여부를 다시 확인해 주세요.";

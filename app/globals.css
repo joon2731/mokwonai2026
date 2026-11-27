@@ -50,6 +50,20 @@ h3 {
 .price-marker.verified {
   background: #0f9d58;
 }
+/* 지도 위 학교 핀 */
+.campus-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+  background: white;
+  border: 3px solid var(--color-brand-600);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+  transform: translate(-50%, -50%);
+}
 .leaflet-div-icon {
   background: transparent !important;
   border: none !important;
@@ -72,6 +86,13 @@ h3 {
 }
 @utility btn-danger {
   @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 border border-red-200 bg-white text-red-600 hover:bg-red-50;
+}
+/* 가로 스크롤 칩 줄: 스크롤은 되지만 스크롤바는 숨김 */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 @utility card {
   @apply rounded-2xl bg-white p-4 shadow-sm;
