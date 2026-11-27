@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "qr": "node scripts/generate-qr.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",
@@ -28,6 +29,7 @@
     "@types/react-dom": "^19.1.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "15.5",
+    "qrcode": "^1.5.4",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.6.0"
   }

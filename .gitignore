@@ -8,8 +8,10 @@ node_modules/
 out/
 build/
 
-# env / secrets
+# env / secrets — 실제 키가 들어 있는 파일은 절대 올리지 않는다 (견본 .env.example 만 올림)
 .env
+.env.*
+!.env.example
 .env*.local
 
 # Supabase local
@@ -29,5 +31,6 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Claude Code local settings
+# Claude Code local settings (이 컴퓨터 전용 경로가 들어 있음)
 .claude/settings.local.json
+.claude/launch.json

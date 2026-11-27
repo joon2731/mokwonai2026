@@ -7,6 +7,7 @@
 - 기술 스택: Next.js 15 (App Router) + Supabase + Tailwind CSS 4 + zod, 지도는 Leaflet(OpenStreetMap), 추후 PWA(웹앱) 확장
 - 상세 기획·구현 현황: [docs/PLAN.md](docs/PLAN.md)
 - 배포·시연 리허설: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)
+- Vercel 배포·발표용 QR 코드: [docs/DEPLOY_AND_QR.md](docs/DEPLOY_AND_QR.md) (`npm run qr -- <배포주소>`)
 
 ## 지금 들어 있는 기능 (MVP)
 
