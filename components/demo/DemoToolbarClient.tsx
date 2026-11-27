@@ -30,9 +30,10 @@ export default function DemoToolbarClient({
   const currentPath = pathname + (searchParams.size ? `?${searchParams.toString()}` : "");
 
   return (
-    <div className="fixed bottom-20 right-3 z-[1100] flex flex-col items-end gap-2">
+    // 화면 오른쪽 가장자리 세로 가운데: 하단 탭바·채팅 입력창·매물 상세 하단 버튼과 겹치지 않는 위치
+    <div className="fixed right-0 top-1/2 z-[1100] flex -translate-y-1/2 items-center gap-2">
       {open && (
-        <div className="w-64 space-y-3 rounded-2xl border border-gray-200 bg-white/95 p-3 text-sm shadow-xl backdrop-blur">
+        <div className="max-h-[70dvh] w-64 max-w-[calc(100vw-3rem)] space-y-3 overflow-y-auto rounded-2xl border border-gray-200 bg-white/95 p-3 text-sm shadow-xl backdrop-blur">
           <div className="flex items-center justify-between">
             <p className="font-extrabold">🎬 시연 모드</p>
             <button type="button" onClick={() => setOpen(false)} className="text-gray-400" aria-label="닫기">
@@ -111,9 +112,12 @@ export default function DemoToolbarClient({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="rounded-full bg-gray-900 px-3 py-2 text-xs font-bold text-white shadow-lg"
+        aria-label={open ? "시연 모드 닫기" : "시연 모드 열기"}
+        title={currentNickname ? `시연: ${currentNickname}` : "시연 모드"}
+        className="flex flex-col items-center gap-1 rounded-l-xl bg-gray-900/90 px-1.5 py-2.5 text-[11px] font-bold text-white shadow-lg [writing-mode:vertical-rl]"
       >
-        🎬 {open ? "닫기" : currentNickname ? `시연: ${currentNickname}` : "시연 모드"}
+        <span className="[writing-mode:horizontal-tb]">🎬</span>
+        {open ? "닫기" : "시연"}
       </button>
     </div>
   );

@@ -6,6 +6,7 @@
 - 거래 유형: 계약 승계(양도), 전대(재임대)
 - 기술 스택: Next.js 15 (App Router) + Supabase + Tailwind CSS 4 + zod, 지도는 Leaflet(OpenStreetMap), 추후 PWA(웹앱) 확장
 - 상세 기획·구현 현황: [docs/PLAN.md](docs/PLAN.md)
+- 배포·시연 리허설: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)
 
 ## 지금 들어 있는 기능 (MVP)
 

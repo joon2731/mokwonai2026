@@ -53,8 +53,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       .sort((a, b) => distances.get(a.id)! - distances.get(b.id)!);
   }
 
-  const { uni: _uni, radius: _radius, ...otherFilters } = sp;
-  const filtered = Object.values(otherFilters).some(Boolean);
+  // 학교·반경은 위쪽 학교 필터에서 따로 다루므로, 아래 "검색 필터 (적용 중)" 표시에서는 뺀다
+  const filtered = Object.entries(sp).some(([k, v]) => k !== "uni" && k !== "radius" && !!v);
 
   return (
     <main className="space-y-4 p-4">
