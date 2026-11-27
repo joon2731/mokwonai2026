@@ -10,8 +10,17 @@ export function formatManwon(v: number) {
   return `${v.toLocaleString()}만`;
 }
 
-/** 오늘 기준 계약 만료까지 남은 개월 수 (내림) */
-export function remainingMonths(leaseEnd: string, from = new Date()) {
+/**
+ * 한국 시간(Asia/Seoul) 기준 오늘 날짜 (자정).
+ * 서버가 UTC(예: Vercel)여도, 한국 오전 0~9시에 날짜가 하루 어긋나지 않게 한다.
+ */
+export function kstToday() {
+  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+  return new Date(ymd + "T00:00:00");
+}
+
+/** 오늘(한국 시간) 기준 계약 만료까지 남은 개월 수 (내림) */
+export function remainingMonths(leaseEnd: string, from = kstToday()) {
   const end = new Date(leaseEnd + "T00:00:00");
   let months = (end.getFullYear() - from.getFullYear()) * 12 + (end.getMonth() - from.getMonth());
   if (end.getDate() < from.getDate()) months -= 1;
@@ -28,7 +37,7 @@ export function remainingLabel(leaseEnd: string) {
 }
 
 /** YYYY-MM-DD 문자열에 개월 수를 더한 날짜 (YYYY-MM-DD) */
-export function addMonths(months: number, from = new Date()) {
+export function addMonths(months: number, from = kstToday()) {
   const d = new Date(from);
   d.setMonth(d.getMonth() + months);
   return toDateString(d);
@@ -55,8 +64,13 @@ export function formatDateTime(s: string) {
   });
 }
 
-/** 공개 버킷(listing-photos)에 있는 사진의 URL */
+/**
+ * 매물 사진 URL.
+ * - 사용자가 올린 사진: 공개 버킷(listing-photos)의 저장 경로
+ * - 시드(시연) 데이터의 샘플 사진: 외부 이미지 URL(https://...)을 그대로 사용
+ */
 export function photoUrl(path: string) {
+  if (/^https?:\/\//.test(path)) return path;
   return `${SUPABASE_URL}/storage/v1/object/public/listing-photos/${path}`;
 }
 

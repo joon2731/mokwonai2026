@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionProfile } from "@/lib/supabase/server";
-import { LISTING_STATUS_LABEL, type Listing } from "@/lib/types";
+import {
+  ACTIVE_LISTING_STATUSES,
+  LISTING_STATUS_LABEL,
+  MAX_ACTIVE_LISTINGS,
+  type Listing,
+} from "@/lib/types";
 import ListingCard from "@/components/ListingCard";
 import { logout } from "../login/actions";
 import { updateNickname } from "./actions";
@@ -16,6 +21,9 @@ export default async function MePage() {
     .eq("owner_id", user.id)
     .order("created_at", { ascending: false });
   const listings = (data ?? []) as Listing[];
+  const activeCount = listings.filter((l) => ACTIVE_LISTING_STATUSES.includes(l.status)).length;
+  const quotaFull = activeCount >= MAX_ACTIVE_LISTINGS;
+  const verifiedCount = listings.filter((l) => l.verified).length;
 
   return (
     <main className="space-y-4 p-4">
@@ -25,13 +33,10 @@ export default async function MePage() {
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-2xl">👤</div>
           <div>
-            <p className="font-bold">
-              {profile.nickname}{" "}
-              {profile.verified_at ? (
-                <span className="badge bg-green-50 text-green-700">✔ 실거주 인증</span>
-              ) : (
-                <span className="badge bg-gray-100 text-gray-500">미인증</span>
-              )}
+            <p className="font-bold">{profile.nickname}</p>
+            {/* 인증은 사람이 아니라 매물 단위: 인증된 매물 수만 보여준다 */}
+            <p className="text-xs text-gray-500">
+              실거주 인증된 매물 <b className="text-green-700">{verifiedCount}개</b>
             </p>
             <p className="text-xs text-gray-500">{user.email}</p>
           </div>
@@ -63,9 +68,35 @@ export default async function MePage() {
       <section className="space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="font-bold">내 매물 {listings.length}개</h2>
-          <Link href="/listings/new" className="text-sm font-bold text-brand-600">
-            + 방 내놓기
-          </Link>
+          {quotaFull ? (
+            <span className="text-sm font-bold text-gray-400">+ 방 내놓기</span>
+          ) : (
+            <Link href="/listings/new" className="text-sm font-bold text-brand-600">
+              + 방 내놓기
+            </Link>
+          )}
+        </div>
+        {/* 실거주자 보호 정책: 활성 매물 슬롯 현황 */}
+        <div className="card space-y-2 p-3">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-semibold">활성 매물 슬롯</span>
+            <span className={`font-extrabold ${quotaFull ? "text-amber-700" : "text-brand-700"}`}>
+              {activeCount} / {MAX_ACTIVE_LISTINGS}개
+            </span>
+          </div>
+          <div className="flex gap-1.5">
+            {Array.from({ length: MAX_ACTIVE_LISTINGS }).map((_, i) => (
+              <span
+                key={i}
+                className={`h-2.5 flex-1 rounded-full ${i < activeCount ? (quotaFull ? "bg-amber-400" : "bg-brand-500") : "bg-gray-200"}`}
+              />
+            ))}
+          </div>
+          <p className="text-xs text-gray-500">
+            {quotaFull
+              ? "슬롯을 모두 사용 중이에요. 교대가 완료되면 다시 등록할 수 있어요."
+              : `실거주자 보호를 위해 인증 심사 중·공개 중·교대 중인 매물은 계정당 ${MAX_ACTIVE_LISTINGS}개까지예요.`}
+          </p>
         </div>
         {listings.map((l) => (
           <div key={l.id} className="space-y-1">

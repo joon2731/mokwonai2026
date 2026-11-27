@@ -30,6 +30,8 @@
 
 **법적 포지셔닝 (발표 때 꼭 언급할 것)**
 - 서비스는 "실거주자 간 정보 게시·매칭 플랫폼"이며 **중개 행위·중개 수수료 없음** (공인중개사법상 무등록 중개 회피).
+- ✅ **중개업자 유입 차단**: 계정당 활성 매물(인증 심사 중·공개 중·교대 중) **최대 2개** (지금 사는 방 + 이사 갈 방). DB 트리거로 강제하므로 화면을 우회해도 막힘. 거래 완료(closed)된 매물은 세지 않음.
+- ✅ **실거주 인증은 매물 단위**: 배지는 그 매물에 대해 승인된 인증 기록이 있을 때만 붙는다. 한 번 인증받은 사람이 다른 동네 매물을 올려도 배지가 자동으로 붙지 않는다.
 - 계약은 당사자와 집주인이 직접 체결. 서비스는 체크리스트·정산 계산기·위험 안내만 제공. (표준 문서 양식 ⏳)
 - 개인정보: 인증용 계약서는 **브라우저에서 민감정보를 가린 뒤** 비공개 버킷에 업로드 ✅, 관리자만 열람 ✅, 승인 후 일정 기간 뒤 자동 삭제 ⏳.
 
@@ -90,7 +92,7 @@ requested(입주 희망자 요청)
 - ✅ 업로드: 임대차계약서(필수) + 주민등록초본 또는 공과금 고지서(선택)
 - ✅ **개인정보 마스킹 캔버스**: 이미지를 고르면 브라우저 `<canvas>`에서 드래그로 검은 사각형을 덧그려 가림(되돌리기/초기화). 가린 결과물(`canvas.toBlob`)만 업로드되고 원본은 브라우저 밖으로 나가지 않음. PDF는 화면에서 가릴 수 없어 안내만 표시
 - ✅ Supabase Storage **private 버킷**(`verification-docs`), 관리자 페이지에서 10분짜리 서명 URL로 열람 후 승인/반려(사유 필수)
-- ✅ 승인 시 `profiles.verified_at`, 매물 `verified = true` → "실거주 인증" 배지
+- ✅ 승인 시 그 매물에 '승인된 인증 기록'이 생기고, DB 트리거가 매물 `verified = true`로 맞춤 → 그 매물에만 "실거주 인증" 배지 (🔄 프로필 `verified_at`은 기록용으로만 남고 배지 판단에 쓰지 않음)
 - ✅ 계약서상 주소 ↔ 매물 주소 일치 여부는 관리자가 확인 (화면에 안내)
 
 ### 3-4. 교대 진행 관리
@@ -107,7 +109,7 @@ requested(입주 희망자 요청)
 - `NEXT_PUBLIC_DEMO_MODE=true`일 때만 화면 오른쪽 아래에 **🎬 데모 툴바** 표시 (꺼져 있으면 렌더링 자체를 안 함)
   - 데모 계정(양도인 A / 입주 희망자 B / 관리자) 원클릭 전환, 현재 로그인 계정 표시
   - 보고 있는 매물을 **즉시 관리자 승인**(서버 안에서만 쓰는 데모 관리자 세션으로 `admin_force_approve_listing` 호출)
-- 시드 데이터: `supabase/seed.sql`(기본 계정 3·매물 6), `supabase/seed_demo.sql`(계정 4·매물 12·채팅·교대 진행/완료·인증 대기)
+- 시드 데이터 `supabase/seed.sql` 하나로 통합: 데모 계정 13개(양도인 10·입주 희망자 3 + 관리자), 매물 18개(계정당 활성 2개 이하), 매물별 Unsplash 샘플 사진 2장, 채팅·교대(요청 대기/진행 중/완료)·인증 대기. 다시 실행하면 데모 데이터만 지우고 처음 상태로 초기화. 날짜는 한국 시간 기준이라 제목의 "N개월"과 화면의 남은 기간이 일치
 
 ### (선택) AI 차별화 포인트 — 공모전 어필용 ⏳
 - 계약서 사진 → OCR/LLM으로 주소·보증금·월세·만료일 자동 추출 → 매물 등록 폼 자동 채움 + 인증 보조
@@ -124,7 +126,7 @@ requested(입주 희망자 요청)
 | `profiles` | id(=auth.users.id), nickname, avatar_url, verified_at, role(user/admin), created_at — 🔄 phone 은 개인정보 최소화를 위해 제외 |
 | `listings` | id, owner_id, deal_type(transfer/sublease), status, **verified**, title, description, address_public, lat, lng, room_type, deposit, monthly_rent, maintenance_fee, lease_end_date, available_from, area_m2, floor, options(jsonb), landlord_consent(agreed/not_yet), created_at, updated_at |
 | `listing_private` | listing_id(PK/FK), address_detail — 🔄 상세주소를 `listings`에서 분리 (아래 RLS 참고) |
-| `listing_photos` | id, listing_id, storage_path, sort_order |
+| `listing_photos` | id, listing_id, storage_path(저장소 경로, 또는 시드용 외부 이미지 URL), sort_order |
 | `verifications` | id, user_id, listing_id, doc_paths(text[]), status(pending/approved/rejected), reject_reason, reviewed_by, reviewed_at, created_at |
 | `favorites` | user_id, listing_id (PK 복합), created_at |
 | `conversations` | id, listing_id, owner_id, seeker_id, last_message_at, created_at — unique(listing_id, seeker_id) |
@@ -156,6 +158,14 @@ requested(입주 희망자 요청)
 | `advance_handover(id, to, note, move_in_date)` | 허용된 전이·진행 권한·현재 단계 체크리스트 양측 확인을 검사 후 처리. 매물 행을 잠가 동시 수락 방지. 수락 시 거래 유형별 체크리스트 생성 |
 | `toggle_checklist(item, checked)` | 본인 쪽 칸만, 현재 단계 항목만 체크 |
 | `get_listing_detail_address(listing)` | 상세주소 조회 (권한 없으면 null) |
+
+**트리거** ✅
+
+| 트리거 | 역할 |
+|---|---|
+| `check_max_active_listings` (listings) | 매물 등록·활성 상태 전환 시, 같은 계정의 활성 매물이 이미 2개면 "실거주자 보호 정책에 따라 계정당 최대 2개의 활성 매물만 등록할 수 있습니다." 예외 |
+| `sync_listing_verified` (verifications) | 인증 기록이 바뀔 때마다 그 매물의 `verified`를 '승인된 기록이 있는지'로 다시 계산 |
+| `on_auth_user_created`, `on_message_inserted` | 가입 시 프로필 생성, 메시지 시 대화방 정렬 시각 갱신 |
 
 ---
 
@@ -197,9 +207,8 @@ mokwonai2026/
 │  ├─ handover.ts             # 단계·체크리스트 문구 (DB 함수와 일치)
 │  ├─ demo.ts, format.ts, types.ts
 ├─ supabase/
-│  ├─ migrations/             # 20261128000000_init.sql, 20261128120000_enhancement.sql
-│  ├─ seed.sql                # 기본 시연 데이터
-│  └─ seed_demo.sql           # 추가 시연 데이터
+│  ├─ migrations/             # init → enhancement → trust_policy (순서대로)
+│  └─ seed.sql                # 시연 데이터 (다시 실행하면 데모 데이터 초기화)
 ├─ public/manifest.webmanifest, icons/
 └─ middleware.ts              # 인증 세션 갱신, 로그인 필요 화면 보호
 ```
@@ -240,7 +249,8 @@ mokwonai2026/
 ## 10. 검증 방법
 - 🔄 로컬 Supabase(`supabase start`) 대신 **Supabase 클라우드 프로젝트** + `npm run dev`로 실행 (자세한 순서는 README)
 - 시연 시나리오:
-  1. 계정 A가 매물 등록(자가진단) → 인증 서류 업로드(마스킹) → 관리자 승인(또는 데모 툴바 즉시 승인) → 목록/지도에 "인증" 배지로 노출
+  1. 계정 A가 매물 등록(자가진단) → 인증 서류 업로드(마스킹) → 관리자 승인(또는 데모 툴바 즉시 승인) → 목록/지도에 "인증" 배지로 노출 (그 매물에만)
+  1-1. 활성 매물 2개인 계정(`owner2@demo.test`)으로 등록 시도 → 안내 화면으로 막히고, SQL로 직접 넣어도 트리거가 거부하는지 확인
   2. 계정 B가 필터로 검색 → 채팅 문의 → 실시간 수신 확인 (두 브라우저 창)
   3. B가 교대 요청 → A 수락(체크리스트 자동 생성) → 양측 체크 → 집주인 동의 → 계약 → 입주 일정 → 완료까지 진행, 매물 상태가 matched → closed로 바뀌는지 확인
   4. 매물이 잠긴 동안 다른 입주 희망자의 채팅방에 잠금 배너가 뜨고, 교대 취소 시 새로고침 없이 다시 요청 가능해지는지 확인

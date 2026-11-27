@@ -41,6 +41,13 @@ export interface Profile {
   role: "user" | "admin";
 }
 
+/** 실거주자 보호 정책: 계정당 동시에 활성화할 수 있는 매물 수 (DB 트리거 check_max_active_listings 와 일치) */
+export const MAX_ACTIVE_LISTINGS = 2;
+/** 활성 매물로 세는 상태 */
+export const ACTIVE_LISTING_STATUSES: ListingStatus[] = ["pending_verification", "active", "matched"];
+export const MAX_ACTIVE_LISTINGS_MESSAGE =
+  "실거주자 보호 정책에 따라 계정당 최대 2개의 활성 매물만 등록할 수 있습니다.";
+
 export const DEAL_TYPE_LABEL: Record<DealType, string> = {
   transfer: "계약 승계",
   sublease: "전대",

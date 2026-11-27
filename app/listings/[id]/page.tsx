@@ -76,7 +76,11 @@ export default async function ListingDetailPage({
         <section className="space-y-2">
           <div className="flex flex-wrap gap-1">
             <span className="badge bg-brand-50 text-brand-700">{DEAL_TYPE_LABEL[listing.deal_type]}</span>
-            {listing.verified && <span className="badge bg-green-50 text-green-700">✔ 실거주 인증</span>}
+            {listing.verified ? (
+              <span className="badge bg-green-50 text-green-700">✔ 이 매물 실거주 인증</span>
+            ) : (
+              <span className="badge bg-gray-100 text-gray-500">실거주 미인증</span>
+            )}
             {listing.status !== "active" && (
               <span className="badge bg-gray-100 text-gray-600">{LISTING_STATUS_LABEL[listing.status]}</span>
             )}
@@ -90,7 +94,7 @@ export default async function ListingDetailPage({
           </p>
           <p className="text-sm text-gray-500">
             올린 사람: <b>{listing.owner?.nickname ?? "알 수 없음"}</b>
-            {listing.owner?.verified_at && " ✔"}
+            {/* 인증 배지는 사람이 아니라 '이 매물'의 인증 여부로만 표시 (위 배지 참고) */}
           </p>
         </section>
 

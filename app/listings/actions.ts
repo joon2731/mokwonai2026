@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { listingSchema } from "@/lib/validators/listing";
+import { getListingQuota } from "@/lib/listingQuota";
+import { MAX_ACTIVE_LISTINGS_MESSAGE } from "@/lib/types";
 
 export type FormState = { error?: string };
 
@@ -56,6 +58,10 @@ export async function saveListing(_: FormState, formData: FormData): Promise<For
       .eq("listing_id", existingId);
     existingPhotoCount = count ?? 0;
   } else {
+    // 실거주자 보호 정책: 활성 매물 2개를 이미 쓰고 있으면 등록 거부 (DB 트리거도 한 번 더 막는다)
+    const quota = await getListingQuota(supabase, user.id);
+    if (quota.full) return { error: MAX_ACTIVE_LISTINGS_MESSAGE };
+
     const { data, error } = await supabase
       .from("listings")
       .insert({ ...fields, owner_id: user.id, status: "draft" })
@@ -97,7 +103,10 @@ export async function deletePhoto(formData: FormData) {
     .eq("id", photoId)
     .single();
   if (photo) {
-    await supabase.storage.from("listing-photos").remove([photo.storage_path]);
+    // 시드 데이터의 외부 샘플 이미지(URL)는 저장소 파일이 아니므로 지우지 않는다
+    if (!/^https?:\/\//.test(photo.storage_path)) {
+      await supabase.storage.from("listing-photos").remove([photo.storage_path]);
+    }
     await supabase.from("listing_photos").delete().eq("id", photoId);
   }
   revalidatePath(`/listings/${listingId}/edit`);
