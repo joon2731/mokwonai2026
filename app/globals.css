@@ -15,6 +15,24 @@ body {
   color: #1c1f24;
 }
 
+/*
+ * 한글 줄바꿈: 기본값은 글자 단위로 끊어서 "넘 / 어갈"처럼 단어 중간이 잘린다.
+ * keep-all  → 띄어쓰기(어절) 단위로만 줄바꿈
+ * break-word → 띄어쓰기 없는 아주 긴 문자열(URL 등)은 넘치지 않게 예외적으로 끊기
+ * pretty    → 마지막 줄에 한 단어만 덩그러니 남지 않게 줄 길이를 고르게 (지원 브라우저만)
+ */
+body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  line-break: strict;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 /* 지도 위 가격 마커 */
 .price-marker {
   background: var(--color-brand-600);
