@@ -3,8 +3,7 @@ import { redirect } from "next/navigation";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { LISTING_STATUS_LABEL, type ListingStatus } from "@/lib/types";
 import { formatDateTime } from "@/lib/format";
-import { submitVerification } from "../actions";
-import SubmitButton from "@/components/SubmitButton";
+import VerifyForm from "@/components/verify/VerifyForm";
 
 const V_LABEL = { pending: "심사 중 ⏳", approved: "승인됨 ✅", rejected: "반려됨 ❌" } as const;
 
@@ -45,8 +44,8 @@ export default async function VerifyPage({
         실제로 그 방에 사는 사람인지 확인하는 절차예요. <b>임대차계약서</b>를 올려 주시면 관리자가 계약서 주소와
         매물 주소가 맞는지 확인한 뒤 매물을 공개하고 &quot;실거주 인증&quot; 배지를 달아 드려요.
         <br />
-        🔒 서류는 비공개 저장소에 보관되고 관리자만 볼 수 있어요.{" "}
-        <b>주민등록번호 뒷자리 등 민감한 정보는 가리고</b> 올려 주세요.
+        🔒 서류는 비공개 저장소에 보관되고 관리자만 볼 수 있어요. 사진을 고르면 <b>화면에서 바로 민감한 정보를
+        가릴 수 있고</b>, 가린 결과물만 서버로 올라가요.
       </div>
 
       {done && <p className="card text-sm font-semibold text-green-700">✅ 인증 신청이 접수됐어요! 관리자 확인 후 공개돼요.</p>}
@@ -82,21 +81,7 @@ export default async function VerifyPage({
       {selected && (
         <>
           {(selected.status === "draft" || selected.status === "pending_verification") && (
-            <form action={submitVerification} className="card space-y-3">
-              <input type="hidden" name="listingId" value={selected.id} />
-              <h2 className="font-bold">서류 올리기</h2>
-              <label className="block">
-                <span className="label">임대차계약서 (필수)</span>
-                <input name="contract" type="file" accept="image/*,application/pdf" required className="block w-full text-sm" />
-              </label>
-              <label className="block">
-                <span className="label">주민등록초본 또는 공과금 고지서 (선택)</span>
-                <input name="extra" type="file" accept="image/*,application/pdf" className="block w-full text-sm" />
-              </label>
-              <SubmitButton className="btn-primary w-full">
-                {selected.status === "pending_verification" ? "서류 다시 제출하기" : "인증 신청하기"}
-              </SubmitButton>
-            </form>
+            <VerifyForm listingId={selected.id} resubmit={selected.status === "pending_verification"} />
           )}
 
           {history && history.length > 0 && (

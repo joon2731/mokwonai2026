@@ -19,8 +19,8 @@ export const HANDOVER_STEPS: {
   label: string;
   hint: string;
 }[] = [
-  { status: "requested", label: "교대 요청", hint: "입주 희망자가 교대를 요청했어요. 양도인이 수락하면 매물이 잠겨요." },
-  { status: "accepted", label: "요청 수락", hint: "방을 직접 확인(방문 또는 영상통화)한 뒤 집주인에게 연락해요." },
+  { status: "requested", label: "교대 요청", hint: "입주 희망자가 교대를 요청했어요. 양도인이 수락하면 매물이 잠기고, 거래 유형에 맞는 체크리스트가 만들어져요." },
+  { status: "accepted", label: "요청 수락", hint: "방에 함께 가서 시설물 상태를 확인한 뒤 집주인에게 연락해요." },
   { status: "landlord_contacted", label: "집주인 연락", hint: "집주인에게 양도/전대 동의를 받아요. 전대라면 동의서가 꼭 필요해요." },
   { status: "landlord_approved", label: "집주인 동의", hint: "계약서를 작성하고 서명해요. 양쪽 모두 확인해야 넘어가요." },
   { status: "contract_signed", label: "계약 체결", hint: "보증금·관리비·공과금 정산 방법을 정하고 입주 날짜를 확정해요." },
@@ -46,8 +46,25 @@ export const NEXT_STEP: Partial<Record<HandoverStatus, { to: HandoverStatus; act
   move_in_scheduled: { to: "completed", actor: "seeker", button: "입주 완료!" },
 };
 
-/** 체크리스트 항목 이름 (item_key → 표시 문구). DB request_handover 함수의 항목과 일치 */
+/**
+ * 체크리스트 항목 이름 (item_key → 표시 문구).
+ * DB create_handover_checklist 함수(20261128120000_enhancement.sql)의 항목과 일치.
+ * 교대 '수락' 시점에 거래 유형(승계/전대)에 맞춰 생성된다.
+ */
 export const CHECKLIST_LABEL: Record<string, string> = {
+  // 공통
+  facility_check: "시설물 파손 여부를 함께 확인했어요 (사진으로 남겨 두기)",
+  bills_settlement: "관리비 및 공과금 정산 방법에 합의했어요",
+  keys_handover: "열쇠·도어락 비밀번호를 인계했어요",
+  move_in_report: "입주자가 전입신고 및 확정일자를 받았어요",
+  // 계약 승계 전용
+  landlord_transfer_consent: "집주인의 계약 승계 동의를 확인했어요",
+  new_lease_contract: "집주인과 신규 임대차계약서를 작성했어요",
+  // 전대 전용
+  sublease_consent_doc: "집주인 전대 동의서를 서면으로 확보했어요",
+  sublease_contract: "전대차 계약서를 작성했어요 (보증금 반환 조건 포함)",
+
+  // ── 이전 버전 항목 (기존 데이터 표시용) ──
   room_checked: "방 상태를 직접 확인했어요 (방문 또는 영상통화)",
   landlord_consent: "집주인 동의를 받았어요 (전대라면 동의서 작성)",
   contract_signed: "계약서(또는 양도 동의서)에 서명했어요",
@@ -55,7 +72,6 @@ export const CHECKLIST_LABEL: Record<string, string> = {
   bills_plan: "관리비·공과금 정산 방법에 합의했어요",
   keys_handed: "열쇠·도어락 비밀번호를 인계했어요",
   utilities_transferred: "전기·가스·인터넷 명의 변경을 마쳤어요",
-  move_in_report: "입주자가 전입신고·확정일자를 받았어요",
 };
 
 export function stepIndex(status: HandoverStatus) {

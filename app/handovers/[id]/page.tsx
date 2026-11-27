@@ -12,6 +12,7 @@ import {
 import { formatDate, formatDateTime, toDateString } from "@/lib/format";
 import { DEAL_TYPE_LABEL, type DealType } from "@/lib/types";
 import SubmitButton from "@/components/SubmitButton";
+import ProrationCalculator from "@/components/ProrationCalculator";
 import { advanceHandover, toggleChecklist } from "../actions";
 
 type Handover = {
@@ -21,7 +22,15 @@ type Handover = {
   seeker_id: string;
   move_in_date: string | null;
   cancelled_reason: string | null;
-  listing: { id: string; title: string; deal_type: DealType; address_public: string } | null;
+  listing: {
+    id: string;
+    title: string;
+    deal_type: DealType;
+    address_public: string;
+    deposit: number;
+    monthly_rent: number;
+    maintenance_fee: number;
+  } | null;
   owner: { nickname: string } | null;
   seeker: { nickname: string } | null;
 };
@@ -41,7 +50,7 @@ export default async function HandoverDetailPage({
   const { data } = await supabase
     .from("handovers")
     .select(
-      "id, status, owner_id, seeker_id, move_in_date, cancelled_reason, listing:listings(id, title, deal_type, address_public), owner:profiles!handovers_owner_id_fkey(nickname), seeker:profiles!handovers_seeker_id_fkey(nickname)",
+      "id, status, owner_id, seeker_id, move_in_date, cancelled_reason, listing:listings(id, title, deal_type, address_public, deposit, monthly_rent, maintenance_fee), owner:profiles!handovers_owner_id_fkey(nickname), seeker:profiles!handovers_seeker_id_fkey(nickname)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -50,7 +59,7 @@ export default async function HandoverDetailPage({
   const role = h.owner_id === user.id ? "owner" : "seeker";
   const done = h.status === "completed" || h.status === "cancelled";
 
-  const [{ data: checklist }, { data: events }, { data: priv }, { data: conv }] = await Promise.all([
+  const [{ data: checklist }, { data: events }, { data: addressDetail }, { data: conv }] = await Promise.all([
     supabase
       .from("handover_checklist")
       .select("id, stage, item_key, owner_checked, seeker_checked")
@@ -60,7 +69,9 @@ export default async function HandoverDetailPage({
       .select("id, actor_id, from_status, to_status, note, created_at")
       .eq("handover_id", id)
       .order("created_at", { ascending: false }),
-    supabase.from("listing_private").select("address_detail").eq("listing_id", h.listing?.id ?? "").maybeSingle(),
+    h.listing
+      ? supabase.rpc("get_listing_detail_address", { p_listing: h.listing.id })
+      : Promise.resolve({ data: null }),
     supabase
       .from("conversations")
       .select("id")
@@ -99,9 +110,9 @@ export default async function HandoverDetailPage({
             {h.listing.title}
           </Link>
         )}
-        {priv?.address_detail && (
+        {typeof addressDetail === "string" && addressDetail && (
           <p className="text-sm">
-            📍 {h.listing?.address_public} <b>{priv.address_detail}</b>
+            📍 {h.listing?.address_public} <b>{addressDetail}</b>
           </p>
         )}
         {h.move_in_date && <p className="text-sm">📦 입주 예정일: <b>{formatDate(h.move_in_date)}</b></p>}
@@ -237,6 +248,16 @@ export default async function HandoverDetailPage({
             </form>
           </details>
         </section>
+      )}
+
+      {h.listing && h.status !== "cancelled" && (
+        <ProrationCalculator
+          dealType={h.listing.deal_type}
+          deposit={h.listing.deposit}
+          monthlyRent={h.listing.monthly_rent}
+          maintenanceFee={h.listing.maintenance_fee}
+          moveInDate={h.move_in_date}
+        />
       )}
 
       {h.status === "completed" && (

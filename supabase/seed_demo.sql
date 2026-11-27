@@ -1,5 +1,5 @@
 -- =====================================================================
--- 시연용 추가 데이터 (seed.sql 다음에 실행). 여러 번 실행해도 중복되지 않는다.
+-- 시연용 추가 데이터 (seed.sql 과 두 마이그레이션 다음에 실행). 여러 번 실행해도 중복되지 않는다.
 -- 데모 계정 공통 비밀번호: bangbatong-demo-2026
 --   hana@demo.test     하나 — 양도인 (매물 여러 개, 인증됨)
 --   jiwoo@demo.test    지우 — 양도인 (인증 심사 대기 중 매물 → 관리자 승인 시연용)
@@ -267,30 +267,28 @@ insert into public.handovers (id, listing_id, owner_id, seeker_id, status, move_
    'requested', null, now() - interval '2 days', now() - interval '2 days')
 on conflict (id) do nothing;
 
--- 체크리스트 (request_handover 함수와 같은 항목)
+-- 체크리스트: 수락된 교대(b1 진행 중, b2 완료)만. 둘 다 계약 승계라 승계용 항목.
+-- (b3 은 아직 '요청' 상태라 체크리스트 없음 — 수락 시 advance_handover 가 생성)
 insert into public.handover_checklist (handover_id, stage, item_key, owner_checked, seeker_checked)
 select h.id, i.stage::public.handover_status, i.item_key,
        case when h.id = 'b0000000-0000-0000-0000-000000000002' then true
-            when h.id = 'b0000000-0000-0000-0000-000000000001' and i.stage in ('accepted') then true
-            when h.id = 'b0000000-0000-0000-0000-000000000001' and i.item_key = 'landlord_consent' then true
+            when i.stage = 'accepted' then true
+            when i.item_key = 'landlord_transfer_consent' then true   -- b1: 양도인만 체크한 상태
             else false end,
        case when h.id = 'b0000000-0000-0000-0000-000000000002' then true
-            when h.id = 'b0000000-0000-0000-0000-000000000001' and i.stage in ('accepted') then true
+            when i.stage = 'accepted' then true
             else false end
   from public.handovers h
   cross join (values
-    ('accepted',           'room_checked'),
-    ('landlord_contacted', 'landlord_consent'),
-    ('landlord_approved',  'contract_signed'),
-    ('contract_signed',    'deposit_plan'),
-    ('contract_signed',    'bills_plan'),
-    ('move_in_scheduled',  'keys_handed'),
-    ('move_in_scheduled',  'utilities_transferred'),
+    ('accepted',           'facility_check'),
+    ('landlord_contacted', 'landlord_transfer_consent'),
+    ('landlord_approved',  'new_lease_contract'),
+    ('contract_signed',    'bills_settlement'),
+    ('move_in_scheduled',  'keys_handover'),
     ('move_in_scheduled',  'move_in_report')
   ) as i(stage, item_key)
  where h.id in ('b0000000-0000-0000-0000-000000000001',
-                'b0000000-0000-0000-0000-000000000002',
-                'b0000000-0000-0000-0000-000000000003')
+                'b0000000-0000-0000-0000-000000000002')
 on conflict (handover_id, item_key) do nothing;
 
 -- 진행 기록 (타임라인)

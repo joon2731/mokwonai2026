@@ -6,6 +6,7 @@ import { DEAL_TYPE_LABEL, type Listing } from "@/lib/types";
 import ChatRoom, { type Message } from "./ChatRoom";
 import { requestHandover } from "@/app/handovers/actions";
 import SubmitButton from "@/components/SubmitButton";
+import ListingStatusWatcher from "@/components/ListingStatusWatcher";
 
 export default async function ChatRoomPage({
   params,
@@ -48,6 +49,11 @@ export default async function ChatRoomPage({
       .maybeSingle(),
   ]);
 
+  // 이 대화 상대가 수락된 교대의 당사자인지 (requested 는 아직 잠금 전)
+  const isActiveParty = !!handover && handover.status !== "requested";
+  // 매물이 다른 사람과의 교대로 잠겨 있는지
+  const lockedByOther = listing?.status === "matched" && !isActiveParty;
+
   // 받은 메시지 읽음 처리
   await supabase
     .from("messages")
@@ -77,10 +83,29 @@ export default async function ChatRoomPage({
             </p>
           </Link>
           {error && <p className="text-xs font-semibold text-red-600">⚠️ {error}</p>}
+
+          {lockedByOther && (
+            <div className="rounded-xl bg-amber-50 p-3 text-xs font-semibold leading-relaxed text-amber-800">
+              🔒 현재 다른 입주 희망자와 교대가 진행 중입니다.
+              <span className="block font-normal">
+                {amOwner
+                  ? "진행 중인 교대가 취소되면 이 대화 상대도 다시 교대를 요청할 수 있어요."
+                  : "진행 중인 교대가 취소되면 이 화면에서 바로 다시 요청할 수 있어요."}
+              </span>
+            </div>
+          )}
+          {listing.status === "closed" && !handover && (
+            <p className="rounded-xl bg-gray-100 p-3 text-center text-xs text-gray-600">거래가 완료된 매물이에요.</p>
+          )}
+
           {handover ? (
             <Link href={`/handovers/${handover.id}`} className="btn-outline w-full py-2">
               🔑 교대 진행 상황 보기
             </Link>
+          ) : !amOwner && lockedByOther ? (
+            <button type="button" disabled className="btn-primary w-full py-2">
+              🔒 교대 요청하기 (잠김)
+            </button>
           ) : (
             !amOwner &&
             listing.status === "active" && (
@@ -91,6 +116,8 @@ export default async function ChatRoomPage({
               </form>
             )
           )}
+          {/* 다른 채팅방에서 교대가 성사·취소되면 이 화면도 즉시 갱신 */}
+          <ListingStatusWatcher listingId={listing.id} />
         </div>
       )}
 

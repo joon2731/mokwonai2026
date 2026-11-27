@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import TabBar from "@/components/TabBar";
 import SetupNotice from "@/components/SetupNotice";
+import DemoToolbar from "@/components/demo/DemoToolbar";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
@@ -24,6 +25,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {isSupabaseConfigured ? children : <SetupNotice />}
         </div>
         <TabBar />
+        {/* NEXT_PUBLIC_DEMO_MODE=true 일 때만 렌더링 */}
+        <DemoToolbar />
       </body>
     </html>
   );

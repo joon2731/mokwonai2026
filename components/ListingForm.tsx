@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useMemo, useState } from "react";
 import MapView from "@/components/map/Map";
+import DealTypeWizard from "@/components/DealTypeWizard";
 import { saveListing, type FormState } from "@/app/listings/actions";
 import { ROOM_OPTIONS, ROOM_TYPES, type Listing } from "@/lib/types";
 import { remainingLabel } from "@/lib/format";
@@ -15,6 +16,7 @@ export default function ListingForm({
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveListing, {});
   const [dealType, setDealType] = useState(listing?.deal_type ?? "transfer");
+  const [wizardAnswer, setWizardAnswer] = useState<"yes" | "no" | null>(null);
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(
     listing ? { lat: listing.lat, lng: listing.lng } : null,
   );
@@ -36,6 +38,15 @@ export default function ListingForm({
 
       <section className="card space-y-3">
         <h2 className="font-bold">1. 거래 유형</h2>
+        {!listing && (
+          <DealTypeWizard
+            answer={wizardAnswer}
+            onAnswer={(a) => {
+              setWizardAnswer(a);
+              setDealType(a === "yes" ? "transfer" : "sublease");
+            }}
+          />
+        )}
         <div className="grid grid-cols-2 gap-2">
           {(
             [
@@ -57,17 +68,28 @@ export default function ListingForm({
                 onChange={() => setDealType(value)}
                 className="sr-only"
               />
-              <p className="font-bold">{title}</p>
+              <p className="font-bold">
+                {title}
+                {wizardAnswer && value === "transfer" && dealType === "transfer" && (
+                  <span className="badge ml-1 bg-green-100 text-green-700">추천</span>
+                )}
+              </p>
               <p className="text-xs text-gray-500">{desc}</p>
             </label>
           ))}
         </div>
         {dealType === "sublease" && (
-          <p className="rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
-            ⚠️ <b>전대는 집주인 동의가 꼭 필요해요.</b> 동의 없는 전대는 민법 629조에 따라 원래 계약이 해지될 수
-            있고, 새 입주자가 갑자기 나가야 할 수도 있어요. 교대 진행 중 &apos;집주인 동의&apos; 단계에서 동의서를
-            꼭 받아 두세요.
-          </p>
+          <div className="space-y-1 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
+            <p>
+              ⚠️ <b>전대는 집주인 동의가 꼭 필요해요 (민법 629조).</b> 동의 없는 전대는 원래 계약의 해지 사유가 되고,
+              새 입주자가 갑자기 나가야 할 수도 있어요. 교대 진행 중 &apos;집주인 동의&apos; 단계에서 동의서를 서면으로
+              꼭 받아 두세요.
+            </p>
+            <p>
+              💰 <b>보증금 유의:</b> 전대에서는 새 입주자가 보증금을 <b>집주인이 아닌 나(기존 세입자)</b>에게 내요.
+              전대차 계약서에 반환 시기와 방법을 꼭 적고, 내 원래 보증금은 집주인과의 계약이 끝날 때 따로 돌려받아요.
+            </p>
+          </div>
         )}
         <label className="block">
           <span className="label">집주인과 미리 이야기했나요?</span>

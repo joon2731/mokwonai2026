@@ -27,8 +27,9 @@ export default async function ListingDetailPage({
   const isOwner = user?.id === listing.owner_id;
   const photos = [...(listing.listing_photos ?? [])].sort((a, b) => a.sort_order - b.sort_order);
 
-  const [{ data: priv }, { data: fav }] = await Promise.all([
-    supabase.from("listing_private").select("address_detail").eq("listing_id", id).maybeSingle(),
+  const [{ data: addressDetail }, { data: fav }] = await Promise.all([
+    // 상세 주소는 전용 RPC 로만 조회 (작성자·관리자·수락된 교대 상대방이 아니면 null)
+    user ? supabase.rpc("get_listing_detail_address", { p_listing: id }) : Promise.resolve({ data: null }),
     user
       ? supabase.from("favorites").select("listing_id").eq("user_id", user.id).eq("listing_id", id).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -108,10 +109,10 @@ export default async function ListingDetailPage({
               <span className="text-right font-semibold">{v}</span>
             </div>
           ))}
-          {priv?.address_detail && (
+          {typeof addressDetail === "string" && addressDetail && (
             <div className="flex justify-between bg-green-50 px-4 py-2.5">
               <span className="text-gray-500">상세 주소</span>
-              <span className="text-right font-semibold">{priv.address_detail}</span>
+              <span className="text-right font-semibold">{addressDetail}</span>
             </div>
           )}
         </section>
@@ -168,6 +169,10 @@ export default async function ListingDetailPage({
               )}
             </div>
           </section>
+        ) : listing.status === "matched" ? (
+          <p className="rounded-xl bg-amber-50 p-3 text-center text-sm font-semibold text-amber-800">
+            🔒 현재 다른 입주 희망자와 교대가 진행 중입니다.
+          </p>
         ) : (
           listing.status === "active" && (
             <div className="sticky bottom-20 flex gap-2">
