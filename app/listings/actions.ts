@@ -51,11 +51,11 @@ export async function saveListing(_: FormState, formData: FormData): Promise<For
       .eq("id", existingId)
       .eq("owner_id", user.id);
     if (error) return { error: `수정하지 못했어요: ${error.message}` };
-    await supabase.from("listing_private").upsert({ listing_id: existingId, address_detail });
-    const { count } = await supabase
-      .from("listing_photos")
-      .select("id", { count: "exact", head: true })
-      .eq("listing_id", existingId);
+    // 상세 주소 저장과 기존 사진 수 확인은 서로 독립이라 동시에 실행
+    const [, { count }] = await Promise.all([
+      supabase.from("listing_private").upsert({ listing_id: existingId, address_detail }),
+      supabase.from("listing_photos").select("id", { count: "exact", head: true }).eq("listing_id", existingId),
+    ]);
     existingPhotoCount = count ?? 0;
   } else {
     // 실거주자 보호 정책: 활성 매물 2개를 이미 쓰고 있으면 등록 거부 (DB 트리거도 한 번 더 막는다)
@@ -76,16 +76,24 @@ export async function saveListing(_: FormState, formData: FormData): Promise<For
     return { error: `사진은 최대 ${MAX_PHOTOS}장까지예요` };
   }
 
-  for (const [i, file] of photos.entries()) {
-    const path = `${user.id}/${listingId}/${safeFileName(file.name)}`;
-    const { error: upErr } = await supabase.storage
-      .from("listing-photos")
-      .upload(path, file, { contentType: file.type, upsert: false });
-    if (upErr) return { error: `사진 업로드 실패: ${upErr.message}` };
+  // 사진은 한 장씩 기다리지 않고 동시에 올린 뒤, 성공한 것만 한 번에 기록한다 (순서는 고른 순서 그대로)
+  const uploads = await Promise.all(
+    photos.map(async (file, i) => {
+      const path = `${user.id}/${listingId}/${safeFileName(file.name)}`;
+      const { error } = await supabase.storage
+        .from("listing-photos")
+        .upload(path, file, { contentType: file.type, upsert: false });
+      return { path, sort_order: existingPhotoCount + i, error };
+    }),
+  );
+  const uploaded = uploads.filter((u) => !u.error);
+  if (uploaded.length) {
     await supabase
       .from("listing_photos")
-      .insert({ listing_id: listingId, storage_path: path, sort_order: existingPhotoCount + i });
+      .insert(uploaded.map((u) => ({ listing_id: listingId, storage_path: u.path, sort_order: u.sort_order })));
   }
+  const failed = uploads.find((u) => u.error);
+  if (failed) return { error: `사진 업로드 실패: ${failed.error!.message}` };
 
   revalidatePath("/");
   revalidatePath(`/listings/${listingId}`);

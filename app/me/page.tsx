@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/supabase/server";
 import {
   ACTIVE_LISTING_STATUSES,
   LISTING_STATUS_LABEL,
@@ -12,14 +12,19 @@ import { logout } from "../login/actions";
 import { updateNickname } from "./actions";
 
 export default async function MePage() {
-  const { supabase, user, profile } = await getSessionProfile();
-  if (!user || !profile) redirect("/login?next=/me");
+  const { supabase, user } = await getSessionUser();
+  if (!user) redirect("/login?next=/me");
 
-  const { data } = await supabase
-    .from("listings")
-    .select("*, listing_photos(storage_path, sort_order)")
-    .eq("owner_id", user.id)
-    .order("created_at", { ascending: false });
+  // 프로필과 내 매물 목록을 동시에 조회
+  const [{ data: profile }, { data }] = await Promise.all([
+    supabase.from("profiles").select("id, nickname, verified_at, role").eq("id", user.id).single(),
+    supabase
+      .from("listings")
+      .select("*, listing_photos(storage_path, sort_order)")
+      .eq("owner_id", user.id)
+      .order("created_at", { ascending: false }),
+  ]);
+  if (!profile) redirect("/login?next=/me");
   const listings = (data ?? []) as Listing[];
   const activeCount = listings.filter((l) => ACTIVE_LISTING_STATUSES.includes(l.status)).length;
   const quotaFull = activeCount >= MAX_ACTIVE_LISTINGS;

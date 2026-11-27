@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
@@ -23,12 +24,22 @@ export async function createClient() {
   });
 }
 
-/** 로그인한 사용자와 프로필. 로그인 안 했으면 user=null */
-export async function getSessionProfile() {
+/**
+ * 로그인한 사용자 (프로필 조회 없음).
+ * React cache 로 한 요청 안에서는 한 번만 Supabase Auth 에 묻는다
+ * (레이아웃의 시연 툴바와 페이지가 같은 결과를 함께 쓴다).
+ */
+export const getSessionUser = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  return { supabase, user };
+});
+
+/** 로그인한 사용자와 프로필. 로그인 안 했으면 user=null. 프로필이 필요한 화면에서만 쓴다. */
+export const getSessionProfile = cache(async () => {
+  const { supabase, user } = await getSessionUser();
   if (!user) return { supabase, user: null, profile: null };
   const { data: profile } = await supabase
     .from("profiles")
@@ -36,4 +47,4 @@ export async function getSessionProfile() {
     .eq("id", user.id)
     .single();
   return { supabase, user, profile };
-}
+});

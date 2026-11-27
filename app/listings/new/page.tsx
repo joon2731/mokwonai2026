@@ -2,11 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import ListingForm from "@/components/ListingForm";
 import ListingQuotaNotice from "@/components/ListingQuotaNotice";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/supabase/server";
 import { getListingQuota } from "@/lib/listingQuota";
 
 export default async function NewListingPage() {
-  const { supabase, user } = await getSessionProfile();
+  const { supabase, user } = await getSessionUser();
   if (!user) redirect("/login?next=/listings/new");
   const quota = await getListingQuota(supabase, user.id);
 

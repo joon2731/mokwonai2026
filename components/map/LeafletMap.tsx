@@ -3,7 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Circle, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
-import { useEffect } from "react";
+import { memo, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 
 export interface MapPoint {
@@ -25,13 +25,31 @@ export interface CampusFocus {
 // 기본 위치: 대전 서구 (목원대 인근)
 export const DEFAULT_CENTER: [number, number] = [36.3275, 127.3387];
 
+// 같은 가격표 아이콘은 한 번만 만들어 재사용 (렌더마다 새 아이콘 → 마커 DOM 교체를 막는다)
+const iconCache = new Map<string, L.DivIcon>();
 function priceIcon(label: string, verified?: boolean) {
-  return L.divIcon({
-    html: `<span class="price-marker${verified ? " verified" : ""}">${label}</span>`,
-    className: "",
-    iconSize: [0, 0],
-  });
+  const key = `${verified ? 1 : 0}|${label}`;
+  let icon = iconCache.get(key);
+  if (!icon) {
+    icon = L.divIcon({
+      html: `<span class="price-marker${verified ? " verified" : ""}">${label}</span>`,
+      className: "",
+      iconSize: [0, 0],
+    });
+    iconCache.set(key, icon);
+  }
+  return icon;
 }
+
+/** 매물 마커 하나. 클릭 핸들러 객체를 고정해서 리렌더 때 이벤트를 다시 붙이지 않는다 */
+const PriceMarker = memo(function PriceMarker({ point, link }: { point: MapPoint; link: boolean }) {
+  const router = useRouter();
+  const handlers = useMemo(
+    () => (link ? { click: () => router.push(`/listings/${point.id}`) } : undefined),
+    [link, router, point.id],
+  );
+  return <Marker position={[point.lat, point.lng]} icon={priceIcon(point.label, point.verified)} eventHandlers={handlers} />;
+});
 
 const pinIcon = L.divIcon({
   html: `<span class="price-marker">📍 여기</span>`,
@@ -84,7 +102,7 @@ function ClickToPick({ onPick }: { onPick: (lat: number, lng: number) => void })
   return null;
 }
 
-export default function LeafletMap({
+function LeafletMap({
   points = [],
   height = 260,
   picker,
@@ -99,7 +117,6 @@ export default function LeafletMap({
   /** 학교 주변 필터: 학교 핀 + 반경 원 표시 */
   campus?: CampusFocus | null;
 }) {
-  const router = useRouter();
   const center: [number, number] = picker?.value
     ? [picker.value.lat, picker.value.lng]
     : campus
@@ -134,12 +151,7 @@ export default function LeafletMap({
           </>
         )}
         {points.map((p) => (
-          <Marker
-            key={p.id}
-            position={[p.lat, p.lng]}
-            icon={priceIcon(p.label, p.verified)}
-            eventHandlers={linkToListing ? { click: () => router.push(`/listings/${p.id}`) } : undefined}
-          />
+          <PriceMarker key={p.id} point={p} link={linkToListing} />
         ))}
         {picker && <ClickToPick onPick={picker.onPick} />}
         {picker?.value && <Marker position={[picker.value.lat, picker.value.lng]} icon={pinIcon} />}
@@ -147,3 +159,25 @@ export default function LeafletMap({
     </div>
   );
 }
+
+type MapProps = Parameters<typeof LeafletMap>[0];
+
+const pointsKey = (ps: MapPoint[] = []) => ps.map((p) => `${p.id}:${p.lat}:${p.lng}:${p.label}:${p.verified ? 1 : 0}`).join("|");
+const campusKey = (c?: CampusFocus | null) => (c ? `${c.name}:${c.lat}:${c.lng}:${c.radius}` : "");
+
+/**
+ * 서버 화면이 새로 그려질 때(필터 변경, router.refresh 등) points 배열은 매번 새로 만들어진다.
+ * 내용이 같으면 지도를 다시 그리지 않도록 값 기준으로 비교한다.
+ */
+export default memo(
+  LeafletMap,
+  (a: MapProps, b: MapProps) =>
+    a.height === b.height &&
+    a.linkToListing === b.linkToListing &&
+    a.picker?.value?.lat === b.picker?.value?.lat &&
+    a.picker?.value?.lng === b.picker?.value?.lng &&
+    a.picker?.onPick === b.picker?.onPick &&
+    !!a.picker === !!b.picker &&
+    campusKey(a.campus) === campusKey(b.campus) &&
+    pointsKey(a.points) === pointsKey(b.points),
+);

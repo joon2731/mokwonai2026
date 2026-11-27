@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/supabase/server";
 import { DEAL_TYPE_LABEL, LISTING_STATUS_LABEL, type Listing } from "@/lib/types";
 import { formatDate, formatManwon, photoUrl, remainingLabel } from "@/lib/format";
 import MapView from "@/components/map/Map";
@@ -13,27 +13,29 @@ export default async function ListingDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string }>;
 }) {
-  const { id } = await params;
-  const { error: actionError } = await searchParams;
-  const { supabase, user } = await getSessionProfile();
+  const [{ id }, { error: actionError }, { supabase, user }] = await Promise.all([
+    params,
+    searchParams,
+    getSessionUser(),
+  ]);
 
-  const { data } = await supabase
-    .from("listings")
-    .select("*, listing_photos(storage_path, sort_order), owner:profiles!listings_owner_id_fkey(nickname, verified_at)")
-    .eq("id", id)
-    .maybeSingle();
-  if (!data) notFound();
-  const listing = data as Listing & { owner: { nickname: string; verified_at: string | null } | null };
-  const isOwner = user?.id === listing.owner_id;
-  const photos = [...(listing.listing_photos ?? [])].sort((a, b) => a.sort_order - b.sort_order);
-
-  const [{ data: addressDetail }, { data: fav }] = await Promise.all([
+  // 매물 본문·상세 주소·찜 여부는 서로 독립이라 한 번에 조회
+  const [{ data }, { data: addressDetail }, { data: fav }] = await Promise.all([
+    supabase
+      .from("listings")
+      .select("*, listing_photos(storage_path, sort_order), owner:profiles!listings_owner_id_fkey(nickname, verified_at)")
+      .eq("id", id)
+      .maybeSingle(),
     // 상세 주소는 전용 RPC 로만 조회 (작성자·관리자·수락된 교대 상대방이 아니면 null)
     user ? supabase.rpc("get_listing_detail_address", { p_listing: id }) : Promise.resolve({ data: null }),
     user
       ? supabase.from("favorites").select("listing_id").eq("user_id", user.id).eq("listing_id", id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
+  if (!data) notFound();
+  const listing = data as Listing & { owner: { nickname: string; verified_at: string | null } | null };
+  const isOwner = user?.id === listing.owner_id;
+  const photos = [...(listing.listing_photos ?? [])].sort((a, b) => a.sort_order - b.sort_order);
 
   const rows: [string, string][] = [
     ["거래 유형", DEAL_TYPE_LABEL[listing.deal_type]],

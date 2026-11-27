@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/supabase/server";
 import {
   CHECKLIST_LABEL,
   HANDOVER_STATUS_LABEL,
@@ -56,9 +56,7 @@ export default async function HandoverDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string }>;
 }) {
-  const { id } = await params;
-  const { error } = await searchParams;
-  const { supabase, user } = await getSessionProfile();
+  const [{ id }, { error }, { supabase, user }] = await Promise.all([params, searchParams, getSessionUser()]);
   if (!user) redirect(`/login?next=/handovers/${id}`);
 
   const { data } = await supabase
@@ -73,7 +71,10 @@ export default async function HandoverDetailPage({
   const role = h.owner_id === user.id ? "owner" : "seeker";
   const done = h.status === "completed" || h.status === "cancelled";
 
-  const [{ data: checklist }, { data: events }, { data: addressDetail }, { data: conv }] = await Promise.all([
+  // 체크리스트·타임라인·상세 주소·대화방·증빙 서명 URL 을 한 번에 조회
+  // (집주인 동의 증빙은 비공개 버킷이라 10분짜리 서명 URL 로만 보여준다)
+  const [{ data: checklist }, { data: events }, { data: addressDetail }, { data: conv }, { data: proof }] =
+    await Promise.all([
     supabase
       .from("handover_checklist")
       .select("id, stage, item_key, owner_checked, seeker_checked")
@@ -92,13 +93,11 @@ export default async function HandoverDetailPage({
       .eq("listing_id", h.listing?.id ?? "")
       .eq("seeker_id", h.seeker_id)
       .maybeSingle(),
+    h.landlord_proof_path
+      ? supabase.storage.from("handover-proofs").createSignedUrl(h.landlord_proof_path, 600)
+      : Promise.resolve({ data: null }),
   ]);
-
-  // 집주인 동의 증빙: 비공개 버킷이라 10분짜리 서명 URL 로만 보여준다
-  const proofUrl = h.landlord_proof_path
-    ? (await supabase.storage.from("handover-proofs").createSignedUrl(h.landlord_proof_path, 600)).data?.signedUrl ??
-      null
-    : null;
+  const proofUrl = proof?.signedUrl ?? null;
   const showProof = PROOF_VISIBLE.includes(h.status) || !!h.landlord_proof_path;
 
   const currentItems = (checklist ?? []).filter((c) => c.stage === h.status);

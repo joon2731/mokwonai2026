@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/supabase/server";
 import { HANDOVER_STATUS_LABEL, HANDOVER_STEPS, stepIndex, type HandoverStatus } from "@/lib/handover";
 import { formatDateTime } from "@/lib/format";
 
@@ -13,7 +13,7 @@ type Row = {
 };
 
 export default async function HandoverListPage() {
-  const { supabase, user } = await getSessionProfile();
+  const { supabase, user } = await getSessionUser();
   if (!user) redirect("/login?next=/handovers");
 
   const { data } = await supabase

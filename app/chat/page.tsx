@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/supabase/server";
 import { formatDateTime } from "@/lib/format";
 
 type Row = {
@@ -14,24 +14,22 @@ type Row = {
 };
 
 export default async function ChatListPage() {
-  const { supabase, user } = await getSessionProfile();
+  const { supabase, user } = await getSessionUser();
   if (!user) redirect("/login?next=/chat");
 
-  const { data } = await supabase
-    .from("conversations")
-    .select(
+  // 대화 목록과 안 읽은 메시지 수는 서로 독립이라 동시에 조회
+  const [{ data }, { data: unread }] = await Promise.all([
+    supabase
+      .from("conversations")
+      .select(
       "id, owner_id, seeker_id, last_message_at, listing:listings(id, title), owner:profiles!conversations_owner_id_fkey(nickname), seeker:profiles!conversations_seeker_id_fkey(nickname)",
     )
     .or(`owner_id.eq.${user.id},seeker_id.eq.${user.id}`)
-    .order("last_message_at", { ascending: false });
+      .order("last_message_at", { ascending: false }),
+    supabase.from("messages").select("conversation_id").neq("sender_id", user.id).is("read_at", null),
+  ]);
   const rows = (data ?? []) as unknown as Row[];
 
-  // 안 읽은 메시지 수
-  const { data: unread } = await supabase
-    .from("messages")
-    .select("conversation_id")
-    .neq("sender_id", user.id)
-    .is("read_at", null);
   const unreadCount = new Map<string, number>();
   unread?.forEach((m) => unreadCount.set(m.conversation_id, (unreadCount.get(m.conversation_id) ?? 0) + 1));
 

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import TabBar from "@/components/TabBar";
 import SetupNotice from "@/components/SetupNotice";
@@ -25,8 +26,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {isSupabaseConfigured ? children : <SetupNotice />}
         </div>
         <TabBar />
-        {/* NEXT_PUBLIC_DEMO_MODE=true 일 때만 렌더링 */}
-        <DemoToolbar />
+        {/* NEXT_PUBLIC_DEMO_MODE=true 일 때만 렌더링. 로그인 확인을 기다리느라 본문 표시가 늦어지지 않게 따로 스트리밍 */}
+        <Suspense fallback={null}>
+          <DemoToolbar />
+        </Suspense>
       </body>
     </html>
   );

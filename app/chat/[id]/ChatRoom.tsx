@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/format";
 import QuickQuestions from "@/components/chat/QuickQuestions";
@@ -59,9 +59,17 @@ export default function ChatRoom({
     };
   }, [supabase, conversationId, me]);
 
+  // 처음 들어올 때는 맨 아래로 바로 이동, 이후 새 메시지는 부드럽게 스크롤
+  const firstScroll = useRef(true);
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    bottomRef.current?.scrollIntoView({ behavior: firstScroll.current ? "auto" : "smooth" });
+    firstScroll.current = false;
   }, [messages.length]);
+
+  const pickQuestion = useCallback((q: string) => {
+    setText(q);
+    inputRef.current?.focus();
+  }, []);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -94,32 +102,10 @@ export default function ChatRoom({
             <span className="text-xs">방 상태, 입주 가능일, 집주인 협의 여부 등을 물어보면 좋아요.</span>
           </p>
         )}
-        {messages.map((m) => {
-          const mine = m.sender_id === me;
-          return (
-            <div key={m.id} className={`flex items-end gap-1 ${mine ? "flex-row-reverse" : ""}`}>
-              <p
-                className={`max-w-[75%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm ${
-                  mine ? "rounded-br-sm bg-brand-600 text-white" : "rounded-bl-sm bg-white shadow-sm"
-                }`}
-              >
-                {m.body}
-              </p>
-              <span className="shrink-0 text-[10px] text-gray-400">
-                {mine && m.read_at && <span className="block text-brand-600">읽음</span>}
-                {formatDateTime(m.created_at)}
-              </span>
-            </div>
-          );
-        })}
+        <MessageList messages={messages} me={me} />
         <div ref={bottomRef} />
       </div>
-      <QuickQuestions
-        onPick={(q) => {
-          setText(q);
-          inputRef.current?.focus();
-        }}
-      />
+      <QuickQuestions onPick={pickQuestion} />
       <form onSubmit={send} className="flex gap-2 bg-white p-2">
         <input
           ref={inputRef}
@@ -136,3 +122,29 @@ export default function ChatRoom({
     </>
   );
 }
+
+/** 입력창에 글자를 칠 때마다 말풍선 전체가 다시 그려지지 않도록 메시지가 바뀔 때만 렌더링 */
+const MessageList = memo(function MessageList({ messages, me }: { messages: Message[]; me: string }) {
+  return (
+    <>
+      {messages.map((m) => {
+        const mine = m.sender_id === me;
+        return (
+          <div key={m.id} className={`flex items-end gap-1 ${mine ? "flex-row-reverse" : ""}`}>
+            <p
+              className={`max-w-[75%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm ${
+                mine ? "rounded-br-sm bg-brand-600 text-white" : "rounded-bl-sm bg-white shadow-sm"
+              }`}
+            >
+              {m.body}
+            </p>
+            <span className="shrink-0 text-[10px] text-gray-400">
+              {mine && m.read_at && <span className="block text-brand-600">읽음</span>}
+              {formatDateTime(m.created_at)}
+            </span>
+          </div>
+        );
+      })}
+    </>
+  );
+});

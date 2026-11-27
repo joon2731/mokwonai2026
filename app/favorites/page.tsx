@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/supabase/server";
 import type { Listing } from "@/lib/types";
 import ListingCard from "@/components/ListingCard";
 
 export default async function FavoritesPage() {
-  const { supabase, user } = await getSessionProfile();
+  const { supabase, user } = await getSessionUser();
   if (!user) redirect("/login?next=/favorites");
 
   const { data } = await supabase

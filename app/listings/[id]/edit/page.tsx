@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import ListingForm from "@/components/ListingForm";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/supabase/server";
 import type { Listing } from "@/lib/types";
 import { photoUrl } from "@/lib/format";
 import { deletePhoto } from "../../actions";
 
 export default async function EditListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase, user } = await getSessionProfile();
+  const { supabase, user } = await getSessionUser();
   if (!user) redirect(`/login?next=/listings/${id}/edit`);
 
   const { data } = await supabase.from("listings").select("*").eq("id", id).single();

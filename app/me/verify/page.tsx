@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/supabase/server";
 import { LISTING_STATUS_LABEL, type ListingStatus } from "@/lib/types";
 import { formatDateTime } from "@/lib/format";
 import VerifyForm from "@/components/verify/VerifyForm";
@@ -13,23 +13,24 @@ export default async function VerifyPage({
   searchParams: Promise<{ listing?: string; error?: string; done?: string }>;
 }) {
   const { listing: listingId, error, done } = await searchParams;
-  const { supabase, user } = await getSessionProfile();
+  const { supabase, user } = await getSessionUser();
   if (!user) redirect("/login?next=/me/verify");
 
-  const { data: myListings } = await supabase
-    .from("listings")
-    .select("id, title, status")
-    .eq("owner_id", user.id)
-    .order("created_at", { ascending: false });
+  // 내 매물 목록과 인증 이력을 동시에 조회 (이력은 내 매물일 때만 사용)
+  const validId = !!listingId && /^[0-9a-f-]{36}$/i.test(listingId);
+  const [{ data: myListings }, { data: historyRows }] = await Promise.all([
+    supabase.from("listings").select("id, title, status").eq("owner_id", user.id).order("created_at", { ascending: false }),
+    validId
+      ? supabase
+          .from("verifications")
+          .select("id, status, reject_reason, created_at")
+          .eq("listing_id", listingId)
+          .order("created_at", { ascending: false })
+      : Promise.resolve({ data: null }),
+  ]);
 
   const selected = myListings?.find((l) => l.id === listingId);
-  const { data: history } = selected
-    ? await supabase
-        .from("verifications")
-        .select("id, status, reject_reason, created_at")
-        .eq("listing_id", selected.id)
-        .order("created_at", { ascending: false })
-    : { data: null };
+  const history = selected ? historyRows : null;
 
   return (
     <main className="space-y-4 p-4">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/supabase/server";
 import { formatManwon, remainingLabel } from "@/lib/format";
 import { DEAL_TYPE_LABEL, type Listing } from "@/lib/types";
 import ChatRoom, { type Message } from "./ChatRoom";
@@ -15,9 +15,7 @@ export default async function ChatRoomPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string }>;
 }) {
-  const { id } = await params;
-  const { error } = await searchParams;
-  const { supabase, user } = await getSessionProfile();
+  const [{ id }, { error }, { supabase, user }] = await Promise.all([params, searchParams, getSessionUser()]);
   if (!user) redirect(`/login?next=/chat/${id}`);
 
   const { data: conv } = await supabase
@@ -33,6 +31,7 @@ export default async function ChatRoomPage({
   const amOwner = conv.owner_id === user.id;
   const other = (amOwner ? conv.seeker : conv.owner) as unknown as { nickname: string } | null;
 
+  // 메시지·교대 상태 조회와 '받은 메시지 읽음 처리'를 동시에 실행
   const [{ data: messages }, { data: handover }] = await Promise.all([
     supabase
       .from("messages")
@@ -47,20 +46,18 @@ export default async function ChatRoomPage({
       .eq("seeker_id", conv.seeker_id)
       .not("status", "in", "(completed,cancelled)")
       .maybeSingle(),
+    supabase
+      .from("messages")
+      .update({ read_at: new Date().toISOString() })
+      .eq("conversation_id", id)
+      .neq("sender_id", user.id)
+      .is("read_at", null),
   ]);
 
   // 이 대화 상대가 수락된 교대의 당사자인지 (requested 는 아직 잠금 전)
   const isActiveParty = !!handover && handover.status !== "requested";
   // 매물이 다른 사람과의 교대로 잠겨 있는지
   const lockedByOther = listing?.status === "matched" && !isActiveParty;
-
-  // 받은 메시지 읽음 처리
-  await supabase
-    .from("messages")
-    .update({ read_at: new Date().toISOString() })
-    .eq("conversation_id", id)
-    .neq("sender_id", user.id)
-    .is("read_at", null);
 
   return (
     <main className="flex h-[calc(100dvh-5rem)] flex-col">
@@ -117,7 +114,7 @@ export default async function ChatRoomPage({
             )
           )}
           {/* 다른 채팅방에서 교대가 성사·취소되면 이 화면도 즉시 갱신 */}
-          <ListingStatusWatcher listingId={listing.id} />
+          <ListingStatusWatcher listingId={listing.id} status={listing.status} />
         </div>
       )}
 

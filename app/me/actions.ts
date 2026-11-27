@@ -26,14 +26,18 @@ export async function submitVerification(formData: FormData) {
     if (f.size > MAX_DOC_BYTES) back("파일 하나는 10MB 이하여야 해요");
   }
 
-  const paths: string[] = [];
-  for (const f of files) {
-    const ext = f.type === "application/pdf" ? "pdf" : (f.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const path = `${user.id}/${listingId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const { error } = await supabase.storage.from("verification-docs").upload(path, f, { contentType: f.type });
-    if (error) back(`업로드 실패: ${error.message}`);
-    paths.push(path);
-  }
+  // 계약서·추가 서류를 동시에 업로드
+  const uploads = await Promise.all(
+    files.map(async (f) => {
+      const ext = f.type === "application/pdf" ? "pdf" : (f.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `${user.id}/${listingId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await supabase.storage.from("verification-docs").upload(path, f, { contentType: f.type });
+      return { path, error };
+    }),
+  );
+  const failed = uploads.find((u) => u.error);
+  if (failed) back(`업로드 실패: ${failed.error!.message}`);
+  const paths = uploads.map((u) => u.path);
 
   const { error } = await supabase.rpc("submit_verification", { p_listing: listingId, p_paths: paths });
   if (error) back(error.message);
