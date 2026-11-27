@@ -9,7 +9,7 @@ import {
   stepIndex,
   type HandoverStatus,
 } from "@/lib/handover";
-import { formatDate, formatDateTime, toDateString } from "@/lib/format";
+import { formatDate, formatDateTime, kstToday, toDateString } from "@/lib/format";
 import { DEAL_TYPE_LABEL, type DealType } from "@/lib/types";
 import SubmitButton from "@/components/SubmitButton";
 import ProrationCalculator from "@/components/ProrationCalculator";
@@ -235,7 +235,7 @@ export default async function HandoverDetailPage({
               {next.to === "move_in_scheduled" && canAdvance && (
                 <label className="block">
                   <span className="label">입주 날짜</span>
-                  <input name="move_in_date" type="date" required min={toDateString(new Date())} className="input" />
+                  <input name="move_in_date" type="date" required min={toDateString(kstToday())} className="input" />
                 </label>
               )}
               {canAdvance ? (

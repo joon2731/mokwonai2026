@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { DealType } from "@/lib/types";
-import { toDateString } from "@/lib/format";
+import { kstToday, toDateString } from "@/lib/format";
 
 const won = (n: number) => `${Math.round(n).toLocaleString()}원`;
 
@@ -34,7 +34,7 @@ export default function ProrationCalculator({
   maintenanceFee: number;
   moveInDate: string | null;
 }) {
-  const [date, setDate] = useState(moveInDate ?? toDateString(new Date()));
+  const [date, setDate] = useState(moveInDate ?? toDateString(kstToday()));
   const [rent, setRent] = useState(monthlyRent);
   const [fee, setFee] = useState(maintenanceFee);
 

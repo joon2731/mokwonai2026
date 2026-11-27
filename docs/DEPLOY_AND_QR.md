@@ -62,20 +62,23 @@ git push origin feat/mvp
 6. (선택) 주소를 짧게: **Settings → Domains** 에서 `bangbatong.vercel.app` 처럼 원하는 이름으로 변경 (비어 있는 이름일 때만)
 
 ### 방법 B — Vercel CLI (내 컴퓨터에서 바로)
+> ⚠️ Windows PowerShell 에서 `npx` / `npm` 이 "이 시스템에서 스크립트를 실행할 수 없으므로…" 오류로 막히면,
+> 보안 설정을 바꾸지 말고 **`npx.cmd` / `npm.cmd`** 로 실행하세요. (아래 명령은 이미 `.cmd` 로 적어 두었어요)
+
 ```powershell
-npx vercel login
+npx.cmd vercel login
 ```
 ```powershell
-npx vercel
+npx.cmd vercel
 ```
 - 질문이 나오면: Set up and deploy? → **Y** · Which scope? → 내 계정 · Link to existing project? → **N** · Project name → `bangbatong` · Directory → `./` · 설정 변경? → **N**
 - 끝나면 **미리보기 주소**가 나와요. 환경변수를 넣은 뒤 운영 배포:
 ```powershell
-npx vercel env add NEXT_PUBLIC_SUPABASE_URL production
+npx.cmd vercel env add NEXT_PUBLIC_SUPABASE_URL production
 ```
 (나머지 변수도 같은 방식으로 하나씩 추가 — 값을 물어보면 붙여넣기)
 ```powershell
-npx vercel --prod
+npx.cmd vercel --prod
 ```
 - `.vercel` 폴더가 생기는데 `.gitignore` 에 들어 있어서 GitHub 에는 안 올라가요.
 
@@ -139,7 +142,7 @@ npx vercel --prod
 
 프로젝트 폴더에서 (배포 주소를 넣어서):
 ```powershell
-npm run qr -- https://발급받은주소.vercel.app
+npm.cmd run qr -- https://발급받은주소.vercel.app
 ```
 또는
 ```powershell

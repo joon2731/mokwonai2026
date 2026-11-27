@@ -50,9 +50,16 @@ export function toDateString(d: Date) {
   return `${y}-${m}-${day}`;
 }
 
+/** 서버(Vercel 은 UTC)든 브라우저든 항상 한국 시간으로 표시 */
+const KST = "Asia/Seoul";
+
 export function formatDate(s: string) {
-  const d = new Date(s.length === 10 ? s + "T00:00:00" : s);
-  return d.toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
+  // 날짜만 있는 값(YYYY-MM-DD)은 시간대 변환 없이 그대로 표시
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    const [y, m, d] = s.split("-").map(Number);
+    return `${y}년 ${m}월 ${d}일`;
+  }
+  return new Date(s).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric", timeZone: KST });
 }
 
 export function formatDateTime(s: string) {
@@ -61,6 +68,7 @@ export function formatDateTime(s: string) {
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: KST,
   });
 }
 
