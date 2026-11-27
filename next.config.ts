@@ -1,0 +1,11 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  experimental: {
+    // 매물 사진·인증 서류 업로드를 Server Action으로 받기 때문에 기본 1MB 제한을 늘린다.
+    serverActions: { bodySizeLimit: "25mb" },
+  },
+  images: { unoptimized: true },
+};
+
+export default nextConfig;

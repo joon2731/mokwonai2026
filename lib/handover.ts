@@ -1,0 +1,63 @@
+// 교대 진행 상태 머신 정의.
+// ⚠️ 실제 권한·전이 검사는 DB 함수 advance_handover (supabase/migrations) 에서 한다.
+//    이 파일은 화면 표시용이며 DB 정의와 반드시 같게 유지할 것.
+
+export type HandoverStatus =
+  | "requested"
+  | "accepted"
+  | "landlord_contacted"
+  | "landlord_approved"
+  | "contract_signed"
+  | "move_in_scheduled"
+  | "completed"
+  | "cancelled";
+
+export type Actor = "owner" | "seeker" | "both";
+
+export const HANDOVER_STEPS: {
+  status: HandoverStatus;
+  label: string;
+  hint: string;
+}[] = [
+  { status: "requested", label: "교대 요청", hint: "입주 희망자가 교대를 요청했어요. 양도인이 수락하면 매물이 잠겨요." },
+  { status: "accepted", label: "요청 수락", hint: "방을 직접 확인(방문 또는 영상통화)한 뒤 집주인에게 연락해요." },
+  { status: "landlord_contacted", label: "집주인 연락", hint: "집주인에게 양도/전대 동의를 받아요. 전대라면 동의서가 꼭 필요해요." },
+  { status: "landlord_approved", label: "집주인 동의", hint: "계약서를 작성하고 서명해요. 양쪽 모두 확인해야 넘어가요." },
+  { status: "contract_signed", label: "계약 체결", hint: "보증금·관리비·공과금 정산 방법을 정하고 입주 날짜를 확정해요." },
+  { status: "move_in_scheduled", label: "입주 일정 확정", hint: "열쇠 인계, 공과금 명의 변경, 전입신고·확정일자를 마치면 완료!" },
+  { status: "completed", label: "입주 완료", hint: "교대가 끝났어요. 매물은 거래 완료로 바뀌어요." },
+];
+
+export const HANDOVER_STATUS_LABEL: Record<HandoverStatus, string> = {
+  ...(Object.fromEntries(HANDOVER_STEPS.map((s) => [s.status, s.label])) as Record<
+    Exclude<HandoverStatus, "cancelled">,
+    string
+  >),
+  cancelled: "취소됨",
+};
+
+/** 현재 상태 → 다음 상태와 그 단계를 진행할 수 있는 사람 */
+export const NEXT_STEP: Partial<Record<HandoverStatus, { to: HandoverStatus; actor: Actor; button: string }>> = {
+  requested: { to: "accepted", actor: "owner", button: "요청 수락하기" },
+  accepted: { to: "landlord_contacted", actor: "owner", button: "집주인에게 연락했어요" },
+  landlord_contacted: { to: "landlord_approved", actor: "owner", button: "집주인이 동의했어요" },
+  landlord_approved: { to: "contract_signed", actor: "both", button: "계약을 체결했어요" },
+  contract_signed: { to: "move_in_scheduled", actor: "both", button: "입주 날짜 확정하기" },
+  move_in_scheduled: { to: "completed", actor: "seeker", button: "입주 완료!" },
+};
+
+/** 체크리스트 항목 이름 (item_key → 표시 문구). DB request_handover 함수의 항목과 일치 */
+export const CHECKLIST_LABEL: Record<string, string> = {
+  room_checked: "방 상태를 직접 확인했어요 (방문 또는 영상통화)",
+  landlord_consent: "집주인 동의를 받았어요 (전대라면 동의서 작성)",
+  contract_signed: "계약서(또는 양도 동의서)에 서명했어요",
+  deposit_plan: "보증금 정산 방법에 합의했어요",
+  bills_plan: "관리비·공과금 정산 방법에 합의했어요",
+  keys_handed: "열쇠·도어락 비밀번호를 인계했어요",
+  utilities_transferred: "전기·가스·인터넷 명의 변경을 마쳤어요",
+  move_in_report: "입주자가 전입신고·확정일자를 받았어요",
+};
+
+export function stepIndex(status: HandoverStatus) {
+  return HANDOVER_STEPS.findIndex((s) => s.status === status);
+}

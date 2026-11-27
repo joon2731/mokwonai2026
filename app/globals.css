@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9eaff;
+  --color-brand-500: #2f7cf6;
+  --color-brand-600: #1f63d6;
+  --color-brand-700: #1a50ad;
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+
+html,
+body {
+  background: #f4f5f7;
+  color: #1c1f24;
+}
+
+/* 지도 위 가격 마커 */
+.price-marker {
+  background: var(--color-brand-600);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  border: 2px solid white;
+  transform: translate(-50%, -50%);
+  display: inline-block;
+}
+.price-marker.verified {
+  background: #0f9d58;
+}
+.leaflet-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+}
+@utility label {
+  @apply mb-1 block text-sm font-semibold text-gray-700;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 bg-brand-600 text-white hover:bg-brand-700;
+}
+@utility btn-outline {
+  @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 border border-gray-300 bg-white text-gray-800 hover:bg-gray-50;
+}
+@utility btn-danger {
+  @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 border border-red-200 bg-white text-red-600 hover:bg-red-50;
+}
+@utility card {
+  @apply rounded-2xl bg-white p-4 shadow-sm;
+}
+@utility badge {
+  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold;
+}

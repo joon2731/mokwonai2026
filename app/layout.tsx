@@ -1,0 +1,30 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import TabBar from "@/components/TabBar";
+import SetupNotice from "@/components/SetupNotice";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+
+export const metadata: Metadata = {
+  title: "방바통 — 자취방 교대 매칭",
+  description: "계약이 남은 자취방을 실거주자끼리 직접 넘기고 받는 교대 매칭 서비스",
+  manifest: "/manifest.webmanifest",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#1f63d6",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ko">
+      <body className="min-h-dvh antialiased">
+        <div className="mx-auto min-h-dvh max-w-md bg-gray-50 pb-20 shadow-sm">
+          {isSupabaseConfigured ? children : <SetupNotice />}
+        </div>
+        <TabBar />
+      </body>
+    </html>
+  );
+}

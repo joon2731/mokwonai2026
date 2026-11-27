@@ -1,0 +1,191 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getSessionProfile } from "@/lib/supabase/server";
+import { DEAL_TYPE_LABEL, LISTING_STATUS_LABEL, type Listing } from "@/lib/types";
+import { formatDate, formatManwon, photoUrl, remainingLabel } from "@/lib/format";
+import MapView from "@/components/map/Map";
+import { deleteListing, startConversation, toggleFavorite } from "../actions";
+
+export default async function ListingDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { id } = await params;
+  const { error: actionError } = await searchParams;
+  const { supabase, user } = await getSessionProfile();
+
+  const { data } = await supabase
+    .from("listings")
+    .select("*, listing_photos(storage_path, sort_order), owner:profiles!listings_owner_id_fkey(nickname, verified_at)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!data) notFound();
+  const listing = data as Listing & { owner: { nickname: string; verified_at: string | null } | null };
+  const isOwner = user?.id === listing.owner_id;
+  const photos = [...(listing.listing_photos ?? [])].sort((a, b) => a.sort_order - b.sort_order);
+
+  const [{ data: priv }, { data: fav }] = await Promise.all([
+    supabase.from("listing_private").select("address_detail").eq("listing_id", id).maybeSingle(),
+    user
+      ? supabase.from("favorites").select("listing_id").eq("user_id", user.id).eq("listing_id", id).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+
+  const rows: [string, string][] = [
+    ["거래 유형", DEAL_TYPE_LABEL[listing.deal_type]],
+    ["방 종류", listing.room_type],
+    ["보증금", `${formatManwon(listing.deposit)}원`],
+    ["월세", `${formatManwon(listing.monthly_rent)}원`],
+    ["관리비", listing.maintenance_fee ? `${formatManwon(listing.maintenance_fee)}원` : "없음"],
+    ["계약 만료일", `${formatDate(listing.lease_end_date)} (${remainingLabel(listing.lease_end_date)})`],
+    ["입주 가능일", formatDate(listing.available_from)],
+    ["면적 / 층", `${listing.area_m2 ? `${listing.area_m2}㎡` : "-"} / ${listing.floor != null ? `${listing.floor}층` : "-"}`],
+    ["집주인 사전 협의", listing.landlord_consent === "agreed" ? "동의받음 ✅" : "아직 안 함"],
+  ];
+
+  return (
+    <main className="pb-6">
+      <div className="relative">
+        {photos.length > 0 ? (
+          <div className="flex snap-x snap-mandatory overflow-x-auto">
+            {photos.map((p) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={p.storage_path} src={photoUrl(p.storage_path)} alt="" className="aspect-[4/3] w-full shrink-0 snap-center object-cover" />
+            ))}
+          </div>
+        ) : (
+          <div className="flex aspect-[4/3] items-center justify-center bg-gray-200 text-6xl">🏠</div>
+        )}
+        <Link href="/" className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-sm font-bold shadow">
+          ← 목록
+        </Link>
+        {photos.length > 1 && (
+          <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">
+            사진 {photos.length}장 · 옆으로 넘기기
+          </span>
+        )}
+      </div>
+
+      <div className="space-y-4 p-4">
+        {actionError && <p className="card text-sm font-semibold text-red-600">⚠️ {actionError}</p>}
+
+        <section className="space-y-2">
+          <div className="flex flex-wrap gap-1">
+            <span className="badge bg-brand-50 text-brand-700">{DEAL_TYPE_LABEL[listing.deal_type]}</span>
+            {listing.verified && <span className="badge bg-green-50 text-green-700">✔ 실거주 인증</span>}
+            {listing.status !== "active" && (
+              <span className="badge bg-gray-100 text-gray-600">{LISTING_STATUS_LABEL[listing.status]}</span>
+            )}
+          </div>
+          <h1 className="text-xl font-extrabold">{listing.title}</h1>
+          <p className="text-2xl font-extrabold text-brand-700">
+            {formatManwon(listing.deposit)} / {formatManwon(listing.monthly_rent)}
+          </p>
+          <p className="text-sm text-gray-500">
+            📍 {listing.address_public} · ⏳ {remainingLabel(listing.lease_end_date)}
+          </p>
+          <p className="text-sm text-gray-500">
+            올린 사람: <b>{listing.owner?.nickname ?? "알 수 없음"}</b>
+            {listing.owner?.verified_at && " ✔"}
+          </p>
+        </section>
+
+        {listing.deal_type === "sublease" && (
+          <p className="rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
+            ⚠️ <b>전대 매물이에요.</b> 집주인 동의 없는 전대는 원계약 해지 사유가 될 수 있고, 그 경우 입주자가 퇴거해야 할
+            수 있어요. 보증금은 기존 세입자에게 지급되므로 반환 조건을 계약서에 꼭 적어 두세요. 교대 진행 중
+            집주인 전대 동의서를 반드시 확인하세요.
+          </p>
+        )}
+
+        <section className="card divide-y divide-gray-100 p-0 text-sm">
+          {rows.map(([k, v]) => (
+            <div key={k} className="flex justify-between px-4 py-2.5">
+              <span className="text-gray-500">{k}</span>
+              <span className="text-right font-semibold">{v}</span>
+            </div>
+          ))}
+          {priv?.address_detail && (
+            <div className="flex justify-between bg-green-50 px-4 py-2.5">
+              <span className="text-gray-500">상세 주소</span>
+              <span className="text-right font-semibold">{priv.address_detail}</span>
+            </div>
+          )}
+        </section>
+
+        {listing.options?.length > 0 && (
+          <section className="card">
+            <h2 className="mb-2 font-bold">옵션</h2>
+            <div className="flex flex-wrap gap-1.5">
+              {listing.options.map((o) => (
+                <span key={o} className="badge bg-gray-100 text-gray-700">
+                  {o}
+                </span>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {listing.description && (
+          <section className="card">
+            <h2 className="mb-2 font-bold">설명</h2>
+            <p className="whitespace-pre-wrap text-sm leading-relaxed">{listing.description}</p>
+          </section>
+        )}
+
+        <section className="space-y-2">
+          <h2 className="font-bold">위치 (대략)</h2>
+          <MapView
+            points={[{ id: listing.id, lat: listing.lat, lng: listing.lng, label: listing.address_public }]}
+            height={200}
+            linkToListing={false}
+          />
+        </section>
+
+        {isOwner ? (
+          <section className="card space-y-2">
+            <h2 className="font-bold">내 매물 관리</h2>
+            <p className="text-sm">
+              상태: <b>{LISTING_STATUS_LABEL[listing.status]}</b>
+            </p>
+            {(listing.status === "draft" || listing.status === "pending_verification") && (
+              <Link href={`/me/verify?listing=${listing.id}`} className="btn-primary w-full">
+                {listing.status === "draft" ? "실거주 인증하고 공개하기" : "인증 신청 상태 보기"}
+              </Link>
+            )}
+            <div className="flex gap-2">
+              <Link href={`/listings/${listing.id}/edit`} className="btn-outline flex-1">
+                수정
+              </Link>
+              {(listing.status === "draft" || listing.status === "pending_verification") && (
+                <form action={deleteListing} className="flex-1">
+                  <input type="hidden" name="listingId" value={listing.id} />
+                  <button className="btn-danger w-full">삭제</button>
+                </form>
+              )}
+            </div>
+          </section>
+        ) : (
+          listing.status === "active" && (
+            <div className="sticky bottom-20 flex gap-2">
+              <form action={toggleFavorite}>
+                <input type="hidden" name="listingId" value={listing.id} />
+                <input type="hidden" name="favorited" value={fav ? "1" : "0"} />
+                <button className="btn-outline h-full text-lg" aria-label="찜하기">
+                  {fav ? "❤️" : "🤍"}
+                </button>
+              </form>
+              <form action={startConversation} className="flex-1">
+                <input type="hidden" name="listingId" value={listing.id} />
+                <button className="btn-primary w-full py-3 text-base">💬 채팅으로 문의하기</button>
+              </form>
+            </div>
+          )
+        )}
+      </div>
+    </main>
+  );
+}

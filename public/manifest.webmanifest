@@ -1,0 +1,12 @@
+{
+  "name": "방바통 — 자취방 교대 매칭",
+  "short_name": "방바통",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#1f63d6",
+  "lang": "ko",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
