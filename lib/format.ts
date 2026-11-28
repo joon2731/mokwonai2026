@@ -50,6 +50,19 @@ export function toDateString(d: Date) {
   return `${y}-${m}-${day}`;
 }
 
+/** 전용면적(㎡) → 평 (1평 = 3.3058㎡, 반올림). 면적이 없으면 null */
+export function toPyeong(m2: number | null | undefined) {
+  if (!m2 || m2 <= 0) return null;
+  return Math.max(1, Math.round(m2 / 3.3058));
+}
+
+/** 카드용 방 종류 표시: "7평 오피스텔", "13평 투룸" (면적이 없으면 방 종류만) */
+export function roomSizeLabel(roomType: string, m2: number | null | undefined) {
+  const p = toPyeong(m2);
+  const type = roomType.replace(/ 이상$/, ""); // "쓰리룸 이상" → "22평 쓰리룸"
+  return p ? `${p}평 ${type}` : roomType;
+}
+
 /** 서버(Vercel 은 UTC)든 브라우저든 항상 한국 시간으로 표시 */
 const KST = "Asia/Seoul";
 

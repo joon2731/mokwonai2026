@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Listing } from "@/lib/types";
 import { DEAL_TYPE_LABEL } from "@/lib/types";
-import { firstPhoto, formatManwon, photoUrl, remainingLabel } from "@/lib/format";
+import { firstPhoto, formatManwon, photoUrl, remainingLabel, roomSizeLabel } from "@/lib/format";
 
 export default function ListingCard({
   listing,
@@ -39,7 +39,7 @@ export default function ListingCard({
           보증금 {formatManwon(listing.deposit)} / 월 {formatManwon(listing.monthly_rent)}
         </p>
         <p className="truncate text-xs text-gray-500">
-          {listing.room_type} · {listing.address_public} · {remainingLabel(listing.lease_end_date)}
+          {roomSizeLabel(listing.room_type, listing.area_m2)} · {listing.address_public} · {remainingLabel(listing.lease_end_date)}
         </p>
         {distanceLabel && (
           <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSessionUser } from "@/lib/supabase/server";
 import { DEAL_TYPE_LABEL, LISTING_STATUS_LABEL, type Listing } from "@/lib/types";
-import { formatDate, formatManwon, photoUrl, remainingLabel } from "@/lib/format";
+import { formatDate, formatManwon, photoUrl, remainingLabel, toPyeong } from "@/lib/format";
 import MapView from "@/components/map/Map";
 import { deleteListing, startConversation, toggleFavorite } from "../actions";
 
@@ -45,7 +45,7 @@ export default async function ListingDetailPage({
     ["관리비", listing.maintenance_fee ? `${formatManwon(listing.maintenance_fee)}원` : "없음"],
     ["계약 만료일", `${formatDate(listing.lease_end_date)} (${remainingLabel(listing.lease_end_date)})`],
     ["입주 가능일", formatDate(listing.available_from)],
-    ["면적 / 층", `${listing.area_m2 ? `${listing.area_m2}㎡` : "-"} / ${listing.floor != null ? `${listing.floor}층` : "-"}`],
+    ["면적 / 층", `${listing.area_m2 ? `${listing.area_m2}㎡ (약 ${toPyeong(listing.area_m2)}평)` : "-"} / ${listing.floor != null ? `${listing.floor}층` : "-"}`],
     ["집주인 사전 협의", listing.landlord_consent === "agreed" ? "동의받음 ✅" : "아직 안 함"],
   ];
 

@@ -129,7 +129,7 @@ export default function ListingForm({
             </select>
           </label>
           <label className="block">
-            <span className="label">면적 (㎡)</span>
+            <span className="label">전용면적 (㎡ · 1평 ≈ 3.3㎡)</span>
             <input name="area_m2" type="number" step="0.1" min={0} defaultValue={listing?.area_m2 ?? ""} className="input" />
           </label>
           <label className="block">
