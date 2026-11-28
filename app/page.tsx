@@ -4,7 +4,7 @@ import type { Listing } from "@/lib/types";
 import { addMonths, formatManwon } from "@/lib/format";
 import ListingCard from "@/components/ListingCard";
 import MapView from "@/components/map/Map";
-import CampusFilter from "@/components/CampusFilter";
+import HomeFilterPanel from "@/components/HomeFilterPanel";
 import { Suspense } from "react";
 import { DEFAULT_RADIUS, findUniversity, radiusMeters } from "@/lib/universities";
 import { distanceLabel, formatDistance, haversineMeters } from "@/lib/geo";
@@ -53,11 +53,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       .sort((a, b) => distances.get(a.id)! - distances.get(b.id)!);
   }
 
-  // 학교·반경은 위쪽 학교 필터에서 따로 다루므로, 아래 "검색 필터 (적용 중)" 표시에서는 뺀다
-  const filtered = Object.entries(sp).some(([k, v]) => k !== "uni" && k !== "radius" && !!v);
-
   return (
-    <main className="space-y-4 p-4">
+    <main className="space-y-3 p-4">
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-extrabold">
@@ -70,8 +67,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </Link>
       </header>
 
-      <Suspense fallback={null}>
-        <CampusFilter />
+      {/* 학교 선택 + 반경 + 상세 필터를 하나로 묶은 패널 (값은 모두 URL 쿼리에 저장) */}
+      <Suspense fallback={<div className="card h-[58px] animate-pulse bg-gray-100" />}>
+        <HomeFilterPanel />
       </Suspense>
 
       <MapView
@@ -84,55 +82,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         }))}
         campus={campus ? { name: campus.name, lat: campus.lat, lng: campus.lng, radius } : null}
       />
-
-      <details className="card" open={filtered}>
-        <summary className="cursor-pointer text-sm font-bold">🔍 검색 필터 {filtered && "(적용 중)"}</summary>
-        <form className="mt-3 grid grid-cols-2 gap-3 text-sm">
-          {/* 학교 주변 필터는 위에서 고른 값을 그대로 유지 */}
-          {sp.uni && <input type="hidden" name="uni" value={sp.uni} />}
-          {sp.uni && sp.radius && <input type="hidden" name="radius" value={sp.radius} />}
-          <label className="col-span-2">
-            <span className="label">거래 유형</span>
-            <select name="deal" defaultValue={sp.deal ?? ""} className="input">
-              <option value="">전체</option>
-              <option value="transfer">계약 승계 (양도)</option>
-              <option value="sublease">전대 (재임대)</option>
-            </select>
-          </label>
-          <label>
-            <span className="label">보증금 최대 (만원)</span>
-            <input name="maxDeposit" type="number" min={0} defaultValue={sp.maxDeposit} className="input" />
-          </label>
-          <label>
-            <span className="label">월세 최대 (만원)</span>
-            <input name="maxRent" type="number" min={0} defaultValue={sp.maxRent} className="input" />
-          </label>
-          <label>
-            <span className="label">남은 기간</span>
-            <select name="remaining" defaultValue={sp.remaining ?? ""} className="input">
-              <option value="">전체</option>
-              <option value="1-3">1~3개월</option>
-              <option value="3-6">3~6개월</option>
-              <option value="6-12">6~12개월</option>
-              <option value="12+">1년 이상</option>
-            </select>
-          </label>
-          <label>
-            <span className="label">이 날짜까지 입주 가능</span>
-            <input name="availableBy" type="date" defaultValue={sp.availableBy} className="input" />
-          </label>
-          <label className="col-span-2 flex items-center gap-2">
-            <input name="verified" type="checkbox" value="1" defaultChecked={sp.verified === "1"} />
-            실거주 인증 매물만 보기
-          </label>
-          <div className="col-span-2 flex gap-2">
-            <button className="btn-primary flex-1">검색</button>
-            <Link href="/" className="btn-outline">
-              초기화
-            </Link>
-          </div>
-        </form>
-      </details>
 
       <section className="space-y-2">
         <h2 className="text-sm font-bold text-gray-600">

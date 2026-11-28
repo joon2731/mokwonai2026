@@ -38,7 +38,7 @@ export function ListPageSkeleton({ title, rows = 4 }: { title: string; rows?: nu
 /** 홈: 헤더 + 학교 필터 + 지도 + 매물 목록 */
 export function HomeSkeleton() {
   return (
-    <main className="space-y-4 p-4" aria-busy="true" aria-label="매물 불러오는 중">
+    <main className="space-y-3 p-4" aria-busy="true" aria-label="매물 불러오는 중">
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-extrabold">
@@ -48,9 +48,8 @@ export function HomeSkeleton() {
         </div>
         <Bar className="h-10 w-24 rounded-xl" />
       </header>
-      <Bar className="h-10 w-full rounded-xl" />
+      <Bar className="h-[58px] w-full rounded-2xl" />
       <Bar className="h-[260px] w-full rounded-2xl" />
-      <Bar className="h-12 w-full rounded-2xl" />
       <div className="space-y-2">
         <Bar className="h-4 w-24" />
         {Array.from({ length: 3 }, (_, i) => (
