@@ -112,23 +112,6 @@ export function firstPhoto(photos?: { storage_path: string; sort_order: number }
 }
 
 /**
- * 직거래로 아끼는 중개수수료(복비) 추정 — 주택 임대차 법정 중개보수 상한 요율 기준, 만원 단위.
- * 환산보증금 = 보증금 + 월세 × 100 (만원)
- *  - 5천만 원 미만: 0.5% (한도 20만 원)
- *  - 5천만 ~ 1억 미만: 0.4% (한도 30만 원)
- *  - 1억 이상: 0.3%
- * 실제 수수료는 협의로 정해지므로 화면에는 "약"을 붙여 보여준다.
- */
-export function calcSavedBrokerageFee(depositManwon: number, monthlyRentManwon: number) {
-  const converted = depositManwon + monthlyRentManwon * 100;
-  let fee: number;
-  if (converted < 5000) fee = Math.min(converted * 0.005, 20);
-  else if (converted < 10000) fee = Math.min(converted * 0.004, 30);
-  else fee = converted * 0.003;
-  return Math.round(fee);
-}
-
-/**
  * 계약 바통 타임라인 계산.
  * 이어받는 시점(입주 가능일이 미래면 그날, 아니면 오늘)부터 만료일까지가 '내 구간',
  * 표준 계약 기간(잔여 12개월 이하면 12개월, 넘으면 24개월) 중 그 앞은 '기존 세입자 거주 구간'으로 본다.

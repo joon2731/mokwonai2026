@@ -17,6 +17,7 @@ export default function LandlordProof({
   uploadedAt,
   uploaderName,
   canUpload,
+  embedded = false,
 }: {
   handoverId: string;
   dealType: DealType;
@@ -25,6 +26,8 @@ export default function LandlordProof({
   uploadedAt: string | null;
   uploaderName: string | null;
   canUpload: boolean;
+  /** 교대 단계 카드 안에 넣을 때: 바깥 카드 테두리 대신 가벼운 상자로 */
+  embedded?: boolean;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
@@ -56,9 +59,9 @@ export default function LandlordProof({
   }
 
   return (
-    <section className="card space-y-3">
+    <section className={embedded ? "space-y-3 rounded-xl border border-slate-200 bg-white p-3" : "card space-y-3"}>
       <div>
-        <h2 className="flex items-center gap-1.5 font-bold"><Paperclip className="h-4 w-4 text-slate-500" aria-hidden />집주인 동의 증빙</h2>
+        <h2 className={`flex items-center gap-1.5 font-bold ${embedded ? "text-sm" : ""}`}><Paperclip className="h-4 w-4 text-slate-500" aria-hidden />집주인 동의 증빙</h2>
         <p className="text-xs leading-relaxed text-slate-500">
           {dealType === "sublease"
             ? "전대는 집주인의 서면 동의가 꼭 필요해요. 전대 동의서 사진을 올려 두세요."

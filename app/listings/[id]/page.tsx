@@ -1,9 +1,9 @@
-import { Armchair, Building2, Check, ChevronLeft, Clock, Heart, Lock, MapPin, MessageCircle, PiggyBank, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Armchair, Building2, Check, ChevronLeft, Clock, Heart, Lock, MapPin, MessageCircle, ShieldCheck, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSessionUser } from "@/lib/supabase/server";
 import { DEAL_TYPE_LABEL, LISTING_STATUS_LABEL, isHandoverItem, type Listing } from "@/lib/types";
-import { calcSavedBrokerageFee, formatDate, formatManwon, photoUrl, remainingLabel, toPyeong } from "@/lib/format";
+import { formatDate, formatManwon, photoUrl, remainingLabel, toPyeong } from "@/lib/format";
 import BatonTimeline from "@/components/BatonTimeline";
 import MapView from "@/components/map/Map";
 import { deleteListing, startConversation, toggleFavorite } from "../actions";
@@ -38,7 +38,6 @@ export default async function ListingDetailPage({
   const listing = data as Listing & { owner: { nickname: string; verified_at: string | null } | null };
   const isOwner = user?.id === listing.owner_id;
   const photos = [...(listing.listing_photos ?? [])].sort((a, b) => a.sort_order - b.sort_order);
-  const savedFee = calcSavedBrokerageFee(listing.deposit, listing.monthly_rent);
   // options 안의 '살림 인계' 항목과 일반 방 옵션을 나눠서 보여준다
   const handoverItems = (listing.options ?? []).filter(isHandoverItem);
   const roomOptions = (listing.options ?? []).filter((o) => !isHandoverItem(o));
@@ -97,17 +96,6 @@ export default async function ListingDetailPage({
           <p className="text-2xl font-extrabold text-brand-700">
             {formatManwon(listing.deposit)} / {formatManwon(listing.monthly_rent)}
           </p>
-          {savedFee > 0 && (
-            <p className="flex items-start gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm leading-relaxed text-emerald-800">
-              <PiggyBank className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              <span>
-                공인중개사 중개 없이 직거래로 <b>약 {savedFee}만 원</b>의 중개수수료를 아낄 수 있어요.
-                <span className="block text-[11px] text-emerald-700/80">
-                  법정 중개보수 상한 요율 기준 추정치예요 (환산보증금 {formatManwon(listing.deposit + listing.monthly_rent * 100)}원).
-                </span>
-              </span>
-            </p>
-          )}
           <p className="text-sm text-slate-500">
             <MapPin className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />{listing.address_public} · <Clock className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />{remainingLabel(listing.lease_end_date)}
           </p>

@@ -77,3 +77,31 @@ export const CHECKLIST_LABEL: Record<string, string> = {
 export function stepIndex(status: HandoverStatus) {
   return HANDOVER_STEPS.findIndex((s) => s.status === status);
 }
+
+/**
+ * 단계별 체크리스트 계획 (DB create_handover_checklist 와 같은 규칙).
+ * 실제 항목은 '요청 수락' 때 만들어지므로, 아직 만들어지기 전 단계의 "할 일 N개" 미리보기에 쓴다.
+ */
+export function plannedChecklist(status: HandoverStatus, dealType: "transfer" | "sublease"): string[] {
+  switch (status) {
+    case "accepted":
+      return ["facility_check"];
+    case "landlord_contacted":
+      return [dealType === "transfer" ? "landlord_transfer_consent" : "sublease_consent_doc"];
+    case "landlord_approved":
+      return [dealType === "transfer" ? "new_lease_contract" : "sublease_contract"];
+    case "contract_signed":
+      return ["bills_settlement"];
+    case "move_in_scheduled":
+      return ["keys_handover", "move_in_report"];
+    default:
+      return [];
+  }
+}
+
+/** 다음 단계로 넘기는 사람 표시 */
+export const ACTOR_LABEL: Record<Actor, string> = {
+  owner: "양도인이 진행",
+  seeker: "입주자가 진행",
+  both: "양쪽 누구나 진행",
+};
