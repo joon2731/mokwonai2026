@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight, TriangleAlert, Wallet } from "lucide-react";
 import { startTransition, useActionState, useMemo, useState } from "react";
 import MapView from "@/components/map/Map";
 import DealTypeWizard from "@/components/DealTypeWizard";
@@ -63,7 +64,7 @@ export default function ListingForm({
             <label
               key={value}
               className={`cursor-pointer rounded-xl border-2 p-3 text-sm ${
-                dealType === value ? "border-brand-500 bg-brand-50" : "border-gray-200"
+                dealType === value ? "border-brand-500 bg-brand-50" : "border-slate-200"
               }`}
             >
               <input
@@ -80,19 +81,19 @@ export default function ListingForm({
                   <span className="badge ml-1 bg-green-100 text-green-700">추천</span>
                 )}
               </p>
-              <p className="text-xs text-gray-500">{desc}</p>
+              <p className="text-xs text-slate-500">{desc}</p>
             </label>
           ))}
         </div>
         {dealType === "sublease" && (
           <div className="space-y-1 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
             <p>
-              ⚠️ <b>전대는 집주인 동의가 꼭 필요해요 (민법 629조).</b> 동의 없는 전대는 원래 계약의 해지 사유가 되고,
+              <TriangleAlert className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden /><b>전대는 집주인 동의가 꼭 필요해요 (민법 629조).</b> 동의 없는 전대는 원래 계약의 해지 사유가 되고,
               새 입주자가 갑자기 나가야 할 수도 있어요. 교대 진행 중 &apos;집주인 동의&apos; 단계에서 동의서를 서면으로
               꼭 받아 두세요.
             </p>
             <p>
-              💰 <b>보증금 유의:</b> 전대에서는 새 입주자가 보증금을 <b>집주인이 아닌 나(기존 세입자)</b>에게 내요.
+              <Wallet className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden /><b>보증금 유의:</b> 전대에서는 새 입주자가 보증금을 <b>집주인이 아닌 나(기존 세입자)</b>에게 내요.
               전대차 계약서에 반환 시기와 방법을 꼭 적고, 내 원래 보증금은 집주인과의 계약이 끝날 때 따로 돌려받아요.
             </p>
           </div>
@@ -196,7 +197,7 @@ export default function ListingForm({
             />
           </label>
         </div>
-        {dateError && <p className="text-sm font-semibold text-red-600">⚠️ {dateError}</p>}
+        {dateError && <p className="text-sm font-semibold text-red-600"><TriangleAlert className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />{dateError}</p>}
         {remaining && !dateError && <p className="text-sm font-bold text-brand-700">⏳ 계약 {remaining}</p>}
       </section>
 
@@ -221,7 +222,7 @@ export default function ListingForm({
             placeholder="예) ○○빌 302호 — 교대 요청을 수락한 상대에게만 보여요"
           />
         </label>
-        <p className="text-sm text-gray-600">지도를 눌러 대략적인 위치를 찍어 주세요.</p>
+        <p className="text-sm text-slate-600">지도를 눌러 대략적인 위치를 찍어 주세요.</p>
         <MapView picker={{ value: pos, onPick: (lat, lng) => setPos({ lat, lng }) }} height={220} />
         <input type="hidden" name="lat" value={pos?.lat ?? ""} />
         <input type="hidden" name="lng" value={pos?.lng ?? ""} />
@@ -272,9 +273,9 @@ export default function ListingForm({
           </span>
         </div>
       )}
-      {state.error && <p className="card text-sm font-semibold text-red-600">⚠️ {state.error}</p>}
+      {state.error && <p className="card text-sm font-semibold text-red-600"><TriangleAlert className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />{state.error}</p>}
       <button disabled={pending || !!dateError} className="btn-primary w-full py-3 text-base">
-        {pending ? "저장 중…" : listing ? "수정 완료" : "등록하고 실거주 인증하기 →"}
+        {pending ? "저장 중…" : listing ? "수정 완료" : <>등록하고 실거주 인증하기<ChevronRight className="h-5 w-5" aria-hidden /></>}
       </button>
     </form>
   );

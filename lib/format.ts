@@ -36,6 +36,17 @@ export function remainingLabel(leaseEnd: string) {
   return r ? `${y}년 ${r}개월 남음` : `${y}년 남음`;
 }
 
+/** 카드 배지용 짧은 잔여 기간: "잔여 3개월", "잔여 1년 2개월", "잔여 1개월 미만" */
+export function remainingBadge(leaseEnd: string) {
+  return "잔여 " + remainingLabel(leaseEnd).replace(/ 남음$/, "");
+}
+
+/** 카드용 짧은 동네 주소: "대전 서구 탄방동" → "서구 탄방동" */
+export function shortAddress(address: string) {
+  const parts = address.trim().split(/\s+/);
+  return parts.length > 2 ? parts.slice(-2).join(" ") : address;
+}
+
 /** YYYY-MM-DD 문자열에 개월 수를 더한 날짜 (YYYY-MM-DD) */
 export function addMonths(months: number, from = kstToday()) {
   const d = new Date(from);

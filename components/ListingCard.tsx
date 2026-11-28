@@ -1,8 +1,21 @@
 import Link from "next/link";
+import { Building2, Footprints, ShieldCheck } from "lucide-react";
 import type { Listing } from "@/lib/types";
 import { DEAL_TYPE_LABEL } from "@/lib/types";
-import { firstPhoto, formatManwon, photoUrl, remainingLabel, roomSizeLabel } from "@/lib/format";
+import {
+  firstPhoto,
+  formatManwon,
+  photoUrl,
+  remainingBadge,
+  remainingMonths,
+  roomSizeLabel,
+  shortAddress,
+} from "@/lib/format";
 
+/**
+ * 매물 카드. 정보 우선순위:
+ * 1) 보증금/월세 + 잔여 기간 배지  2) 제목  3) 방 종류·동네·학교 거리
+ */
 export default function ListingCard({
   listing,
   distanceLabel,
@@ -12,40 +25,75 @@ export default function ListingCard({
   distanceLabel?: string;
 }) {
   const photo = firstPhoto(listing.listing_photos);
+  // 남은 기간이 길수록 안정적인 매물 → 6개월 이상은 에메랄드, 그 미만은 파랑
+  const longLease = remainingMonths(listing.lease_end_date) >= 6;
+
   return (
-    <Link href={`/listings/${listing.id}`} className="card flex gap-3 p-3 transition hover:shadow-md">
-      <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-gray-100">
+    <Link
+      href={`/listings/${listing.id}`}
+      className="card flex gap-3 p-3 transition hover:border-slate-300 hover:shadow-sm"
+    >
+      <div className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-xl bg-slate-100">
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photoUrl(photo)} alt="" className="h-full w-full object-cover" />
+          <img src={photoUrl(photo)} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full items-center justify-center text-3xl">🏠</div>
+          <div className="flex h-full items-center justify-center text-slate-300">
+            <Building2 className="h-9 w-9" strokeWidth={1.5} aria-hidden />
+          </div>
+        )}
+        {listing.verified && (
+          <span
+            className="absolute left-1 top-1 inline-flex items-center gap-0.5 rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 shadow-xs"
+            title="실거주 인증 매물"
+          >
+            <ShieldCheck className="h-3 w-3" aria-hidden />
+            인증
+          </span>
         )}
       </div>
-      <div className="min-w-0 flex-1">
-        <div className="mb-1 flex flex-wrap gap-1">
+
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
+        {/* 1순위: 가격 + 잔여 기간 */}
+        <div className="flex items-center justify-between gap-2">
+          <p className="truncate text-base font-bold text-slate-900">
+            {formatManwon(listing.deposit)} / 월 {formatManwon(listing.monthly_rent)}
+          </p>
           <span
-            className={`badge ${
-              listing.deal_type === "transfer" ? "bg-brand-50 text-brand-700" : "bg-amber-50 text-amber-700"
+            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+              longLease ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-blue-700"
+            }`}
+          >
+            {remainingBadge(listing.lease_end_date)}
+          </span>
+        </div>
+
+        {/* 2순위: 제목 */}
+        <p className="line-clamp-1 text-sm font-medium text-slate-800">{listing.title}</p>
+
+        {/* 3순위: 방 종류 · 동네 */}
+        <p className="truncate text-xs text-slate-500">
+          {roomSizeLabel(listing.room_type, listing.area_m2)} · {shortAddress(listing.address_public)}
+        </p>
+
+        <div className="mt-1 flex flex-wrap items-center gap-1">
+          <span
+            className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${
+              listing.deal_type === "transfer" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700"
             }`}
           >
             {DEAL_TYPE_LABEL[listing.deal_type]}
           </span>
-          {listing.verified && <span className="badge bg-green-50 text-green-700">✔ 실거주 인증</span>}
-          {listing.status === "matched" && <span className="badge bg-gray-100 text-gray-600">교대 진행 중</span>}
+          {listing.status === "matched" && (
+            <span className="rounded-md bg-slate-900 px-1.5 py-0.5 text-[11px] font-semibold text-white">교대 진행 중</span>
+          )}
+          {distanceLabel && (
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-blue-700">
+              <Footprints className="h-3 w-3" aria-hidden />
+              {distanceLabel}
+            </span>
+          )}
         </div>
-        <p className="truncate font-bold">{listing.title}</p>
-        <p className="text-sm font-extrabold text-brand-700">
-          보증금 {formatManwon(listing.deposit)} / 월 {formatManwon(listing.monthly_rent)}
-        </p>
-        <p className="truncate text-xs text-gray-500">
-          {roomSizeLabel(listing.room_type, listing.area_m2)} · {listing.address_public} · {remainingLabel(listing.lease_end_date)}
-        </p>
-        {distanceLabel && (
-          <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">
-            🚶 {distanceLabel}
-          </p>
-        )}
       </div>
     </Link>
   );

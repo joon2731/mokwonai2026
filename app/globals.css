@@ -11,8 +11,8 @@
 
 html,
 body {
-  background: #f4f5f7;
-  color: #1c1f24;
+  background: var(--color-slate-50);
+  color: var(--color-slate-900);
 }
 
 /*
@@ -48,7 +48,29 @@ h3 {
   display: inline-block;
 }
 .price-marker.verified {
-  background: #0f9d58;
+  background: #059669;
+}
+/* 지도에서 고른 핀 */
+.price-marker.selected {
+  background: #0f172a;
+  transform: translate(-50%, -50%) scale(1.1);
+  box-shadow: 0 4px 12px rgb(15 23 42 / 0.4);
+}
+/* 겹친 매물 묶음 (숫자 원) */
+.cluster-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  font-size: 14px;
+  font-weight: 800;
+  color: white;
+  background: var(--color-blue-600);
+  border: 3px solid white;
+  border-radius: 999px;
+  box-shadow: 0 0 0 4px rgb(37 99 235 / 0.25), 0 2px 8px rgb(0 0 0 / 0.25);
+  transform: translate(-50%, -50%);
 }
 /* 지도 위 학교 핀 */
 .campus-marker {
@@ -57,12 +79,37 @@ h3 {
   justify-content: center;
   width: 34px;
   height: 34px;
-  font-size: 18px;
+  color: var(--color-brand-600);
   background: white;
   border: 3px solid var(--color-brand-600);
   border-radius: 999px;
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
   transform: translate(-50%, -50%);
+}
+.campus-marker svg,
+.pin-marker svg {
+  width: 18px;
+  height: 18px;
+}
+/* 매물 등록 시 고른 위치 핀 */
+.pin-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+  background: #0f172a;
+  border: 2px solid white;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  transform: translate(-50%, -50%);
+}
+.pin-marker svg {
+  width: 14px;
+  height: 14px;
 }
 .leaflet-div-icon {
   background: transparent !important;
@@ -70,22 +117,23 @@ h3 {
 }
 
 @utility input {
-  @apply w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+  @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
 }
 @utility label {
-  @apply mb-1 block text-sm font-semibold text-gray-700;
+  @apply mb-1 block text-sm font-semibold text-slate-700;
 }
 @utility btn {
   @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50;
 }
+/* 한 화면의 핵심 행동 1개만 Primary(파랑). 나머지는 보조(슬레이트) */
 @utility btn-primary {
-  @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 bg-brand-600 text-white hover:bg-brand-700;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 bg-blue-600 text-white shadow-xs hover:bg-blue-700;
 }
 @utility btn-outline {
-  @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 border border-gray-300 bg-white text-gray-800 hover:bg-gray-50;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 bg-slate-100 text-slate-700 hover:bg-slate-200;
 }
 @utility btn-danger {
-  @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 border border-red-200 bg-white text-red-600 hover:bg-red-50;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 bg-slate-100 text-red-600 hover:bg-red-50;
 }
 /* 가로 스크롤 칩 줄: 스크롤은 되지만 스크롤바는 숨김 */
 @utility no-scrollbar {
@@ -94,8 +142,9 @@ h3 {
     display: none;
   }
 }
+/* 배경(slate-50) 위에 핵심 콘텐츠만 흰 카드로 띄운다 */
 @utility card {
-  @apply rounded-2xl bg-white p-4 shadow-sm;
+  @apply rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs;
 }
 @utility badge {
   @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold;

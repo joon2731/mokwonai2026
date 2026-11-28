@@ -1,7 +1,8 @@
+import { KeyRound, Plus } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { Listing } from "@/lib/types";
-import { addMonths, formatManwon } from "@/lib/format";
+import { addMonths, firstPhoto, formatManwon, photoUrl, remainingBadge, roomSizeLabel, shortAddress } from "@/lib/format";
 import ListingCard from "@/components/ListingCard";
 import MapView from "@/components/map/Map";
 import HomeFilterPanel from "@/components/HomeFilterPanel";
@@ -58,17 +59,17 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-extrabold">
-            방바통 <span className="text-brand-600">🔑</span>
+            <span className="inline-flex items-center gap-1.5">방바통 <KeyRound className="h-6 w-6 text-blue-600" strokeWidth={2.4} aria-hidden /></span>
           </h1>
-          <p className="text-xs text-gray-500">남은 계약, 다음 사람에게 바통 터치</p>
+          <p className="text-xs text-slate-500">남은 계약, 다음 사람에게 바통 터치</p>
         </div>
-        <Link href="/listings/new" className="btn-primary">
-          + 방 내놓기
+        <Link href="/listings/new" className="btn-primary px-3.5">
+          <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden />방 내놓기
         </Link>
       </header>
 
       {/* 학교 선택 + 반경 + 상세 필터를 하나로 묶은 패널 (값은 모두 URL 쿼리에 저장) */}
-      <Suspense fallback={<div className="card h-[58px] animate-pulse bg-gray-100" />}>
+      <Suspense fallback={<div className="card h-[58px] animate-pulse bg-slate-100" />}>
         <HomeFilterPanel />
       </Suspense>
 
@@ -79,19 +80,30 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           lng: l.lng,
           label: `${formatManwon(l.deposit)}/${l.monthly_rent}`,
           verified: l.verified,
+          // 핀을 누르면 지도 아래에 뜨는 미리보기 카드
+          preview: {
+            title: l.title,
+            price: `${formatManwon(l.deposit)} / 월 ${formatManwon(l.monthly_rent)}`,
+            remaining: remainingBadge(l.lease_end_date),
+            sub: `${roomSizeLabel(l.room_type, l.area_m2)} · ${shortAddress(l.address_public)}`,
+            photo: (() => {
+              const path = firstPhoto(l.listing_photos);
+              return path ? photoUrl(path) : null;
+            })(),
+          },
         }))}
         campus={campus ? { name: campus.name, lat: campus.lat, lng: campus.lng, radius } : null}
       />
 
       <section className="space-y-2">
-        <h2 className="text-sm font-bold text-gray-600">
+        <h2 className="text-sm font-bold text-slate-600">
           {campus
             ? `${campus.short} ${radius ? `${formatDistance(radius)} 이내` : "주변"} 매물 ${listings.length}개 · 가까운 순`
             : `매물 ${listings.length}개`}
         </h2>
         {error && <p className="card text-sm text-red-600">매물을 불러오지 못했어요: {error.message}</p>}
         {listings.length === 0 && !error && (
-          <p className="card text-center text-sm text-gray-500">
+          <p className="card text-center text-sm text-slate-500">
             {campus && radius ? (
               <>
                 {campus.short} {formatDistance(radius)} 안에는 아직 매물이 없어요.

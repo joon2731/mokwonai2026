@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import ListingForm from "@/components/ListingForm";
@@ -14,10 +15,10 @@ export default async function NewListingPage() {
     <main className="space-y-4 p-4">
       <header className="flex items-center gap-2">
         <Link href="/" className="text-xl">
-          ←
+          <ChevronLeft className="h-6 w-6" aria-hidden />
         </Link>
         <h1 className="text-xl font-extrabold">방 내놓기</h1>
-        <span className={`badge ml-auto ${quota.full ? "bg-amber-100 text-amber-800" : "bg-gray-100 text-gray-600"}`}>
+        <span className={`badge ml-auto ${quota.full ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
           활성 매물 {quota.used} / {quota.max}개
         </span>
       </header>

@@ -12,13 +12,13 @@ export default function LoginForm({ next }: { next: string }) {
 
   return (
     <div className="card space-y-4">
-      <div className="grid grid-cols-2 rounded-xl bg-gray-100 p-1 text-sm font-bold">
+      <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-bold">
         {(["login", "signup"] as const).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => setMode(m)}
-            className={`rounded-lg py-2 ${mode === m ? "bg-white shadow-sm" : "text-gray-500"}`}
+            className={`rounded-lg py-2 ${mode === m ? "bg-white shadow-sm" : "text-slate-500"}`}
           >
             {m === "login" ? "로그인" : "회원가입"}
           </button>
@@ -54,7 +54,7 @@ export default function LoginForm({ next }: { next: string }) {
           {pending ? "처리 중…" : mode === "login" ? "로그인" : "가입하기"}
         </button>
       </form>
-      <p className="text-center text-xs text-gray-400">카카오 로그인은 다음 단계에서 추가될 예정이에요.</p>
+      <p className="text-center text-xs text-slate-400">카카오 로그인은 다음 단계에서 추가될 예정이에요.</p>
     </div>
   );
 }

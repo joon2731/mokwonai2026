@@ -1,10 +1,11 @@
+import { KeyRound } from "lucide-react";
 /**
  * 화면 전환 중에 보여주는 가벼운 스켈레톤 (loading.tsx 에서 사용).
  * 서버 데이터를 기다리는 동안 이전 화면에 멈춰 있지 않고, 바로 다음 화면의 뼈대를 보여준다.
  */
 
 function Bar({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-lg bg-gray-200 ${className}`} />;
+  return <div className={`animate-pulse rounded-lg bg-slate-200 ${className}`} />;
 }
 
 /** 매물 카드 한 줄 모양 */
@@ -42,9 +43,9 @@ export function HomeSkeleton() {
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-extrabold">
-            방바통 <span className="text-brand-600">🔑</span>
+            <span className="inline-flex items-center gap-1.5">방바통 <KeyRound className="h-6 w-6 text-blue-600" strokeWidth={2.4} aria-hidden /></span>
           </h1>
-          <p className="text-xs text-gray-500">남은 계약, 다음 사람에게 바통 터치</p>
+          <p className="text-xs text-slate-500">남은 계약, 다음 사람에게 바통 터치</p>
         </div>
         <Bar className="h-10 w-24 rounded-xl" />
       </header>
@@ -90,7 +91,7 @@ export function ChatRoomSkeleton() {
         <Bar className="h-5 w-5" />
         <Bar className="h-5 w-32" />
       </div>
-      <div className="flex-1 space-y-3 bg-gray-50 p-3">
+      <div className="flex-1 space-y-3 bg-slate-50 p-3">
         <Bar className="h-9 w-2/3 rounded-2xl" />
         <Bar className="ml-auto h-9 w-1/2 rounded-2xl" />
         <Bar className="h-9 w-3/5 rounded-2xl" />

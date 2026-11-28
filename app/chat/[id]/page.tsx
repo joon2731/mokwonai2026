@@ -1,3 +1,4 @@
+import { ArrowLeftRight, ChevronLeft, Lock, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/supabase/server";
@@ -63,7 +64,7 @@ export default async function ChatRoomPage({
     <main className="flex h-[calc(100dvh-5rem)] flex-col">
       <header className="flex items-center gap-2 border-b bg-white p-3">
         <Link href="/chat" className="text-xl">
-          ←
+          <ChevronLeft className="h-6 w-6" aria-hidden />
         </Link>
         <p className="font-bold">{other?.nickname ?? "알 수 없음"}</p>
       </header>
@@ -71,7 +72,7 @@ export default async function ChatRoomPage({
       {listing && (
         <div className="space-y-2 border-b bg-white p-3">
           <Link href={`/listings/${listing.id}`} className="block">
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-slate-500">
               {DEAL_TYPE_LABEL[listing.deal_type]} · {listing.address_public} · {remainingLabel(listing.lease_end_date)}
             </p>
             <p className="truncate text-sm font-bold">{listing.title}</p>
@@ -79,11 +80,11 @@ export default async function ChatRoomPage({
               {formatManwon(listing.deposit)} / {formatManwon(listing.monthly_rent)}
             </p>
           </Link>
-          {error && <p className="text-xs font-semibold text-red-600">⚠️ {error}</p>}
+          {error && <p className="text-xs font-semibold text-red-600"><TriangleAlert className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />{error}</p>}
 
           {lockedByOther && (
             <div className="rounded-xl bg-amber-50 p-3 text-xs font-semibold leading-relaxed text-amber-800">
-              🔒 현재 다른 입주 희망자와 교대가 진행 중입니다.
+              <Lock className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />현재 다른 입주 희망자와 교대가 진행 중입니다.
               <span className="block font-normal">
                 {amOwner
                   ? "진행 중인 교대가 취소되면 이 대화 상대도 다시 교대를 요청할 수 있어요."
@@ -92,16 +93,16 @@ export default async function ChatRoomPage({
             </div>
           )}
           {listing.status === "closed" && !handover && (
-            <p className="rounded-xl bg-gray-100 p-3 text-center text-xs text-gray-600">거래가 완료된 매물이에요.</p>
+            <p className="rounded-xl bg-slate-100 p-3 text-center text-xs text-slate-600">거래가 완료된 매물이에요.</p>
           )}
 
           {handover ? (
             <Link href={`/handovers/${handover.id}`} className="btn-outline w-full py-2">
-              🔑 교대 진행 상황 보기
+              <ArrowLeftRight className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />교대 진행 상황 보기
             </Link>
           ) : !amOwner && lockedByOther ? (
             <button type="button" disabled className="btn-primary w-full py-2">
-              🔒 교대 요청하기 (잠김)
+              <Lock className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />교대 요청하기 (잠김)
             </button>
           ) : (
             !amOwner &&
@@ -109,7 +110,7 @@ export default async function ChatRoomPage({
               <form action={requestHandover}>
                 <input type="hidden" name="listingId" value={listing.id} />
                 <input type="hidden" name="from" value={`/chat/${id}`} />
-                <SubmitButton className="btn-primary w-full py-2">🔑 이 방으로 교대 요청하기</SubmitButton>
+                <SubmitButton className="btn-primary w-full py-2"><ArrowLeftRight className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />이 방으로 교대 요청하기</SubmitButton>
               </form>
             )
           )}

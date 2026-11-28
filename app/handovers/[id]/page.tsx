@@ -1,3 +1,4 @@
+import { CalendarCheck, Check, ChevronLeft, CircleX, MapPin, MessageCircle, PartyPopper, Square, SquareCheck, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/supabase/server";
@@ -113,15 +114,15 @@ export default async function HandoverDetailPage({
     <main className="space-y-4 p-4">
       <header className="flex items-center gap-2">
         <Link href="/handovers" className="text-xl">
-          ←
+          <ChevronLeft className="h-6 w-6" aria-hidden />
         </Link>
         <h1 className="text-xl font-extrabold">교대 진행</h1>
       </header>
 
-      {error && <p className="card text-sm font-semibold text-red-600">⚠️ {error}</p>}
+      {error && <p className="card text-sm font-semibold text-red-600"><TriangleAlert className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />{error}</p>}
 
       <section className="card space-y-1">
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-slate-500">
           {h.listing ? DEAL_TYPE_LABEL[h.listing.deal_type] : ""} · 양도인 <b>{h.owner?.nickname}</b> → 입주자{" "}
           <b>{h.seeker?.nickname}</b>
         </p>
@@ -132,13 +133,13 @@ export default async function HandoverDetailPage({
         )}
         {typeof addressDetail === "string" && addressDetail && (
           <p className="text-sm">
-            📍 {h.listing?.address_public} <b>{addressDetail}</b>
+            <MapPin className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />{h.listing?.address_public} <b>{addressDetail}</b>
           </p>
         )}
-        {h.move_in_date && <p className="text-sm">📦 입주 예정일: <b>{formatDate(h.move_in_date)}</b></p>}
+        {h.move_in_date && <p className="text-sm"><CalendarCheck className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />입주 예정일: <b>{formatDate(h.move_in_date)}</b></p>}
         {conv && (
           <Link href={`/chat/${conv.id}`} className="inline-block pt-1 text-sm font-bold text-brand-600">
-            💬 채팅방으로 가기
+            <MessageCircle className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />채팅방으로 가기
           </Link>
         )}
       </section>
@@ -158,18 +159,18 @@ export default async function HandoverDetailPage({
                         ? "bg-brand-600 text-white"
                         : state === "now"
                           ? "bg-brand-100 text-brand-700 ring-2 ring-brand-500"
-                          : "bg-gray-100 text-gray-400"
+                          : "bg-slate-100 text-slate-400"
                     }`}
                   >
-                    {state === "done" ? "✓" : i + 1}
+                    {state === "done" ? <Check className="h-4 w-4" strokeWidth={3} aria-label="완료" /> : i + 1}
                   </span>
                   {i < HANDOVER_STEPS.length - 1 && (
-                    <span className={`w-0.5 flex-1 ${state === "done" ? "bg-brand-500" : "bg-gray-200"}`} />
+                    <span className={`w-0.5 flex-1 ${state === "done" ? "bg-brand-500" : "bg-slate-200"}`} />
                   )}
                 </div>
                 <p
                   className={`pb-4 text-sm ${
-                    state === "now" ? "font-extrabold text-brand-700" : state === "done" ? "font-semibold" : "text-gray-400"
+                    state === "now" ? "font-extrabold text-brand-700" : state === "done" ? "font-semibold" : "text-slate-400"
                   }`}
                 >
                   {s.label}
@@ -179,8 +180,8 @@ export default async function HandoverDetailPage({
           })}
         </ol>
         {h.status === "cancelled" && (
-          <p className="rounded-xl bg-gray-100 p-3 text-sm">
-            ❌ 취소된 교대예요. 사유: {h.cancelled_reason}
+          <p className="rounded-xl bg-slate-100 p-3 text-sm">
+            <CircleX className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />취소된 교대예요. 사유: {h.cancelled_reason}
           </p>
         )}
       </section>
@@ -188,10 +189,10 @@ export default async function HandoverDetailPage({
       {!done && (
         <section className="card space-y-3">
           <h2 className="font-bold">지금 할 일: {HANDOVER_STATUS_LABEL[h.status]}</h2>
-          {hint && <p className="text-sm text-gray-600">{hint}</p>}
+          {hint && <p className="text-sm text-slate-600">{hint}</p>}
           {h.listing?.deal_type === "sublease" && h.status === "landlord_contacted" && (
             <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
-              ⚠️ 전대는 <b>집주인의 서면 동의</b>가 필요해요. 동의서를 받아 사진으로 남겨 두고 채팅으로 공유하세요.
+              <TriangleAlert className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />전대는 <b>집주인의 서면 동의</b>가 필요해요. 동의서를 받아 사진으로 남겨 두고 채팅으로 공유하세요.
             </p>
           )}
 
@@ -201,7 +202,7 @@ export default async function HandoverDetailPage({
                 const mine = role === "owner" ? c.owner_checked : c.seeker_checked;
                 const theirs = role === "owner" ? c.seeker_checked : c.owner_checked;
                 return (
-                  <li key={c.id} className="rounded-xl border border-gray-200 p-3">
+                  <li key={c.id} className="rounded-xl border border-slate-200 p-3">
                     <p className="text-sm font-semibold">{CHECKLIST_LABEL[c.item_key] ?? c.item_key}</p>
                     <div className="mt-2 flex items-center justify-between text-xs">
                       <form action={toggleChecklist}>
@@ -210,15 +211,15 @@ export default async function HandoverDetailPage({
                         <input type="hidden" name="checked" value={mine ? "0" : "1"} />
                         <SubmitButton
                           className={`badge cursor-pointer px-3 py-1 ${
-                            mine ? "bg-brand-600 text-white" : "border border-gray-300 bg-white text-gray-600"
+                            mine ? "bg-brand-600 text-white" : "border border-slate-300 bg-white text-slate-600"
                           }`}
                           pendingText="…"
                         >
-                          {mine ? "✓ 나 확인함" : "☐ 나 확인하기"}
+                          {mine ? <><SquareCheck className="mr-0.5 inline-block h-3.5 w-3.5 align-[-2px]" aria-hidden />나 확인함</> : <><Square className="mr-0.5 inline-block h-3.5 w-3.5 align-[-2px]" aria-hidden />나 확인하기</>}
                         </SubmitButton>
                       </form>
-                      <span className={theirs ? "font-bold text-green-600" : "text-gray-400"}>
-                        상대방 {theirs ? "✓ 확인함" : "확인 전"}
+                      <span className={theirs ? "font-bold text-green-600" : "text-slate-400"}>
+                        상대방 {theirs ? <><Check className="mr-0.5 inline-block h-3.5 w-3.5 align-[-2px]" aria-hidden />확인함</> : "확인 전"}
                       </span>
                     </div>
                   </li>
@@ -244,13 +245,13 @@ export default async function HandoverDetailPage({
                     {next.button}
                   </SubmitButton>
                   {!allChecked && (
-                    <p className="text-center text-xs text-gray-500">
+                    <p className="text-center text-xs text-slate-500">
                       체크리스트를 양쪽 모두 확인해야 다음 단계로 넘어갈 수 있어요.
                     </p>
                   )}
                 </>
               ) : (
-                <p className="rounded-xl bg-gray-50 p-3 text-center text-sm text-gray-500">
+                <p className="rounded-xl bg-slate-50 p-3 text-center text-sm text-slate-500">
                   다음 단계는 {next.actor === "owner" ? "양도인" : "입주자"}이(가) 진행해요. 기다려 주세요 ⏳
                 </p>
               )}
@@ -258,13 +259,13 @@ export default async function HandoverDetailPage({
           )}
 
           <details className="pt-2">
-            <summary className="cursor-pointer text-sm text-gray-500">교대 취소하기</summary>
+            <summary className="cursor-pointer text-sm text-slate-500">교대 취소하기</summary>
             <form action={advanceHandover} className="mt-2 space-y-2">
               <input type="hidden" name="id" value={h.id} />
               <input type="hidden" name="to" value="cancelled" />
               <input name="note" required maxLength={200} placeholder="취소 사유 (필수)" className="input" />
               <SubmitButton className="btn-danger w-full">취소하기</SubmitButton>
-              <p className="text-xs text-gray-400">취소하면 매물이 다시 공개 상태로 돌아가요.</p>
+              <p className="text-xs text-slate-400">취소하면 매물이 다시 공개 상태로 돌아가요.</p>
             </form>
           </details>
         </section>
@@ -293,9 +294,9 @@ export default async function HandoverDetailPage({
 
       {h.status === "completed" && (
         <section className="card text-center">
-          <p className="text-4xl">🎉</p>
+          <PartyPopper className="mx-auto h-10 w-10 text-blue-600" aria-hidden />
           <p className="font-bold">교대가 완료됐어요!</p>
-          <p className="text-sm text-gray-500">전입신고·확정일자를 꼭 받아 두세요.</p>
+          <p className="text-sm text-slate-500">전입신고·확정일자를 꼭 받아 두세요.</p>
         </section>
       )}
 
@@ -304,9 +305,9 @@ export default async function HandoverDetailPage({
         <ul className="space-y-2">
           {(events ?? []).map((e) => (
             <li key={e.id} className="text-sm">
-              <span className="text-xs text-gray-400">{formatDateTime(e.created_at)}</span>{" "}
+              <span className="text-xs text-slate-400">{formatDateTime(e.created_at)}</span>{" "}
               <b>{nick(e.actor_id)}</b>: {HANDOVER_STATUS_LABEL[e.to_status as HandoverStatus]}
-              {e.note && <span className="block pl-2 text-xs text-gray-500">“{e.note}”</span>}
+              {e.note && <span className="block pl-2 text-xs text-slate-500">“{e.note}”</span>}
             </li>
           ))}
         </ul>

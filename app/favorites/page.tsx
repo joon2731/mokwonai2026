@@ -1,3 +1,4 @@
+import { Heart } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/supabase/server";
 import type { Listing } from "@/lib/types";
@@ -22,7 +23,10 @@ export default async function FavoritesPage() {
     <main className="space-y-4 p-4">
       <h1 className="text-xl font-extrabold">찜한 방</h1>
       {listings.length === 0 && (
-        <p className="card text-center text-sm text-gray-500">아직 찜한 방이 없어요. 매물 상세에서 🤍 를 눌러 보세요.</p>
+        <div className="card space-y-2 py-8 text-center text-sm text-slate-500">
+          <Heart className="mx-auto h-8 w-8 text-slate-300" aria-hidden />
+          <p>아직 찜한 방이 없어요. 매물 상세에서 하트를 눌러 보세요.</p>
+        </div>
       )}
       <div className="space-y-2">
         {listings.map((l) => (

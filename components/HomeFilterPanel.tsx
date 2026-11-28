@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
+import { ChevronDown, GraduationCap, SlidersHorizontal } from "lucide-react";
 import { DEFAULT_RADIUS, RADIUS_OPTIONS, UNIVERSITIES } from "@/lib/universities";
 
 /** 상세 필터로 쓰는 URL 쿼리 키 (학교·반경은 위쪽 줄에서 따로 다룬다) */
@@ -9,7 +10,7 @@ const DETAIL_KEYS = ["deal", "maxDeposit", "maxRent", "remaining", "availableBy"
 
 /**
  * 홈 지도 위의 통합 검색·필터 패널.
- * - 1줄: 🎓 학교 선택 + [필터 ▾] 버튼 (적용 중인 상세 필터 개수 배지)
+ * - 1줄: 학교 선택 + [필터 ▾] 버튼 (적용 중인 상세 필터 개수 배지)
  * - 학교를 고르면: 반경 칩 (500m / 1km / 2km / 전체)
  * - [필터] 를 누르면: 거래 유형·보증금·월세·남은 기간·입주 가능일·실거주 인증
  * 모든 값은 URL 쿼리(?uni=&radius=&deal=…)에 저장되고, 서버(app/page.tsx)가 그 값으로 매물을 거른다.
@@ -69,13 +70,14 @@ export default function HomeFilterPanel() {
       {/* 1줄: 학교 선택 + 필터 버튼 */}
       <div className="flex items-center gap-2">
         <label className="relative min-w-0 flex-1">
-          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base" aria-hidden>
-            🎓
-          </span>
+          <GraduationCap
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+            aria-hidden
+          />
           <select
             value={uni}
             onChange={(e) => updateCampus({ uni: e.target.value, radius: e.target.value ? radius : undefined })}
-            className="input truncate py-2 pl-9 pr-2 text-sm"
+            className="input truncate py-2 pl-8 pr-2 text-sm"
             aria-label="학교 선택"
           >
             <option value="">전체 지역</option>
@@ -92,16 +94,15 @@ export default function HomeFilterPanel() {
           aria-expanded={open}
           aria-controls="home-detail-filter"
           className={`flex shrink-0 items-center gap-1 rounded-xl border px-3 py-2 text-sm font-bold ${
-            activeCount || open ? "border-brand-600 bg-brand-50 text-brand-700" : "border-gray-200 bg-white text-gray-700"
+            activeCount || open ? "border-blue-600 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-700"
           }`}
         >
+          <SlidersHorizontal className="h-4 w-4" aria-hidden />
           필터
           {activeCount > 0 && (
-            <span className="rounded-full bg-brand-600 px-1.5 text-[11px] leading-5 text-white">{activeCount}</span>
+            <span className="rounded-full bg-blue-600 px-1.5 text-[11px] leading-5 text-white">{activeCount}</span>
           )}
-          <span className={`text-xs transition-transform ${open ? "rotate-180" : ""}`} aria-hidden>
-            ▾
-          </span>
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
         </button>
       </div>
 
@@ -118,7 +119,7 @@ export default function HomeFilterPanel() {
                 aria-checked={active}
                 onClick={() => updateCampus({ radius: r.value })}
                 className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
-                  active ? "border-brand-600 bg-brand-600 text-white" : "border-gray-200 bg-white text-gray-600"
+                  active ? "border-blue-600 bg-blue-600 text-white" : "border-slate-200 bg-white text-slate-600"
                 }`}
               >
                 {r.label}
@@ -138,7 +139,7 @@ export default function HomeFilterPanel() {
             e.preventDefault();
             applyDetail(e.currentTarget);
           }}
-          className="grid grid-cols-2 gap-x-2 gap-y-2.5 border-t border-gray-100 pt-2.5 text-sm"
+          className="grid grid-cols-2 gap-x-2 gap-y-2.5 border-t border-slate-100 pt-2.5 text-sm"
         >
           <label className="col-span-2">
             <span className="label">거래 유형</span>

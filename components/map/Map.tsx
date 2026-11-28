@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 const MapView = dynamic(() => import("./LeafletMap"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[260px] items-center justify-center rounded-2xl bg-gray-200 text-sm text-gray-500">
+    <div className="flex h-[260px] items-center justify-center rounded-2xl border border-slate-200/80 bg-slate-100 text-sm text-slate-400">
       지도를 불러오는 중…
     </div>
   ),

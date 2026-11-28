@@ -1,7 +1,8 @@
+import { KeyRound } from "lucide-react";
 export default function SetupNotice() {
   return (
     <main className="space-y-4 p-6">
-      <h1 className="text-2xl font-extrabold">방바통 🏠🔑</h1>
+      <h1 className="text-2xl font-extrabold"><span className="inline-flex items-center gap-1.5">방바통 <KeyRound className="h-6 w-6 text-blue-600" strokeWidth={2.4} aria-hidden /></span></h1>
       <div className="card space-y-3 text-sm leading-relaxed">
         <p className="font-bold text-red-600">Supabase 연결 정보가 아직 없어요.</p>
         <ol className="list-decimal space-y-1 pl-5">
@@ -15,7 +16,7 @@ export default function SetupNotice() {
           </li>
           <li>개발 서버를 다시 시작하세요.</li>
         </ol>
-        <p className="text-gray-500">자세한 방법은 README.md 를 보세요.</p>
+        <p className="text-slate-500">자세한 방법은 README.md 를 보세요.</p>
       </div>
     </main>
   );

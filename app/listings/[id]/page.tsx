@@ -1,3 +1,4 @@
+import { Building2, ChevronLeft, Clock, Heart, Lock, MapPin, MessageCircle, ShieldCheck, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSessionUser } from "@/lib/supabase/server";
@@ -46,7 +47,7 @@ export default async function ListingDetailPage({
     ["계약 만료일", `${formatDate(listing.lease_end_date)} (${remainingLabel(listing.lease_end_date)})`],
     ["입주 가능일", formatDate(listing.available_from)],
     ["면적 / 층", `${listing.area_m2 ? `${listing.area_m2}㎡ (약 ${toPyeong(listing.area_m2)}평)` : "-"} / ${listing.floor != null ? `${listing.floor}층` : "-"}`],
-    ["집주인 사전 협의", listing.landlord_consent === "agreed" ? "동의받음 ✅" : "아직 안 함"],
+    ["집주인 사전 협의", listing.landlord_consent === "agreed" ? "동의받음" : "아직 안 함"],
   ];
 
   return (
@@ -60,10 +61,10 @@ export default async function ListingDetailPage({
             ))}
           </div>
         ) : (
-          <div className="flex aspect-[4/3] items-center justify-center bg-gray-200 text-6xl">🏠</div>
+          <div className="flex aspect-[4/3] items-center justify-center bg-slate-100 text-slate-300"><Building2 className="h-16 w-16" strokeWidth={1.4} aria-hidden /></div>
         )}
-        <Link href="/" className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-sm font-bold shadow">
-          ← 목록
+        <Link href="/" className="absolute left-3 top-3 inline-flex items-center rounded-full bg-white/90 py-1 pl-1.5 pr-3 text-sm font-bold shadow">
+          <ChevronLeft className="h-4 w-4" aria-hidden />목록
         </Link>
         {photos.length > 1 && (
           <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">
@@ -73,28 +74,28 @@ export default async function ListingDetailPage({
       </div>
 
       <div className="space-y-4 p-4">
-        {actionError && <p className="card text-sm font-semibold text-red-600">⚠️ {actionError}</p>}
+        {actionError && <p className="card text-sm font-semibold text-red-600"><TriangleAlert className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />{actionError}</p>}
 
         <section className="space-y-2">
           <div className="flex flex-wrap gap-1">
             <span className="badge bg-brand-50 text-brand-700">{DEAL_TYPE_LABEL[listing.deal_type]}</span>
             {listing.verified ? (
-              <span className="badge bg-green-50 text-green-700">✔ 이 매물 실거주 인증</span>
+              <span className="badge bg-emerald-50 text-emerald-700"><ShieldCheck className="h-3.5 w-3.5" aria-hidden />이 매물 실거주 인증</span>
             ) : (
-              <span className="badge bg-gray-100 text-gray-500">실거주 미인증</span>
+              <span className="badge bg-slate-100 text-slate-500">실거주 미인증</span>
             )}
             {listing.status !== "active" && (
-              <span className="badge bg-gray-100 text-gray-600">{LISTING_STATUS_LABEL[listing.status]}</span>
+              <span className="badge bg-slate-100 text-slate-600">{LISTING_STATUS_LABEL[listing.status]}</span>
             )}
           </div>
           <h1 className="text-xl font-extrabold">{listing.title}</h1>
           <p className="text-2xl font-extrabold text-brand-700">
             {formatManwon(listing.deposit)} / {formatManwon(listing.monthly_rent)}
           </p>
-          <p className="text-sm text-gray-500">
-            📍 {listing.address_public} · ⏳ {remainingLabel(listing.lease_end_date)}
+          <p className="text-sm text-slate-500">
+            <MapPin className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />{listing.address_public} · <Clock className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />{remainingLabel(listing.lease_end_date)}
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-slate-500">
             올린 사람: <b>{listing.owner?.nickname ?? "알 수 없음"}</b>
             {/* 인증 배지는 사람이 아니라 '이 매물'의 인증 여부로만 표시 (위 배지 참고) */}
           </p>
@@ -102,22 +103,22 @@ export default async function ListingDetailPage({
 
         {listing.deal_type === "sublease" && (
           <p className="rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
-            ⚠️ <b>전대 매물이에요.</b> 집주인 동의 없는 전대는 원계약 해지 사유가 될 수 있고, 그 경우 입주자가 퇴거해야 할
+            <TriangleAlert className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden /><b>전대 매물이에요.</b> 집주인 동의 없는 전대는 원계약 해지 사유가 될 수 있고, 그 경우 입주자가 퇴거해야 할
             수 있어요. 보증금은 기존 세입자에게 지급되므로 반환 조건을 계약서에 꼭 적어 두세요. 교대 진행 중
             집주인 전대 동의서를 반드시 확인하세요.
           </p>
         )}
 
-        <section className="card divide-y divide-gray-100 p-0 text-sm">
+        <section className="card divide-y divide-slate-100 p-0 text-sm">
           {rows.map(([k, v]) => (
             <div key={k} className="flex justify-between px-4 py-2.5">
-              <span className="text-gray-500">{k}</span>
+              <span className="text-slate-500">{k}</span>
               <span className="text-right font-semibold">{v}</span>
             </div>
           ))}
           {typeof addressDetail === "string" && addressDetail && (
             <div className="flex justify-between bg-green-50 px-4 py-2.5">
-              <span className="text-gray-500">상세 주소</span>
+              <span className="text-slate-500">상세 주소</span>
               <span className="text-right font-semibold">{addressDetail}</span>
             </div>
           )}
@@ -128,7 +129,7 @@ export default async function ListingDetailPage({
             <h2 className="mb-2 font-bold">옵션</h2>
             <div className="flex flex-wrap gap-1.5">
               {listing.options.map((o) => (
-                <span key={o} className="badge bg-gray-100 text-gray-700">
+                <span key={o} className="badge bg-slate-100 text-slate-700">
                   {o}
                 </span>
               ))}
@@ -177,7 +178,7 @@ export default async function ListingDetailPage({
           </section>
         ) : listing.status === "matched" ? (
           <p className="rounded-xl bg-amber-50 p-3 text-center text-sm font-semibold text-amber-800">
-            🔒 현재 다른 입주 희망자와 교대가 진행 중입니다.
+            <Lock className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />현재 다른 입주 희망자와 교대가 진행 중입니다.
           </p>
         ) : (
           listing.status === "active" && (
@@ -185,13 +186,13 @@ export default async function ListingDetailPage({
               <form action={toggleFavorite}>
                 <input type="hidden" name="listingId" value={listing.id} />
                 <input type="hidden" name="favorited" value={fav ? "1" : "0"} />
-                <button className="btn-outline h-full text-lg" aria-label="찜하기">
-                  {fav ? "❤️" : "🤍"}
+                <button className="btn-outline h-full" aria-label={fav ? "찜 해제" : "찜하기"} aria-pressed={!!fav}>
+                  <Heart className={`h-5 w-5 ${fav ? "fill-red-500 text-red-500" : "text-slate-500"}`} aria-hidden />
                 </button>
               </form>
               <form action={startConversation} className="flex-1">
                 <input type="hidden" name="listingId" value={listing.id} />
-                <button className="btn-primary w-full py-3 text-base">💬 채팅으로 문의하기</button>
+                <button className="btn-primary w-full py-3 text-base"><MessageCircle className="h-5 w-5" aria-hidden />채팅으로 문의하기</button>
               </form>
             </div>
           )

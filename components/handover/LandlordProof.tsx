@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleCheck, Lock, Paperclip, RefreshCw, TriangleAlert, Upload, X } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -57,12 +58,12 @@ export default function LandlordProof({
   return (
     <section className="card space-y-3">
       <div>
-        <h2 className="font-bold">📎 집주인 동의 증빙</h2>
-        <p className="text-xs leading-relaxed text-gray-500">
+        <h2 className="flex items-center gap-1.5 font-bold"><Paperclip className="h-4 w-4 text-slate-500" aria-hidden />집주인 동의 증빙</h2>
+        <p className="text-xs leading-relaxed text-slate-500">
           {dealType === "sublease"
             ? "전대는 집주인의 서면 동의가 꼭 필요해요. 전대 동의서 사진을 올려 두세요."
             : "집주인의 계약 승계 동의 문자·카톡 캡처를 올려 두면 양쪽 모두 확인할 수 있어요."}{" "}
-          🔒 교대 당사자(양도인·입주 희망자)만 볼 수 있어요.
+          <Lock className="mr-0.5 inline-block h-3.5 w-3.5 align-[-2px]" aria-hidden />교대 당사자(양도인·입주 희망자)만 볼 수 있어요.
         </p>
       </div>
 
@@ -71,29 +72,29 @@ export default function LandlordProof({
           <button
             type="button"
             onClick={() => setZoom(true)}
-            className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-gray-200"
+            className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-slate-200"
             aria-label="증빙 크게 보기"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={imageUrl} alt="집주인 동의 증빙" className="h-full w-full object-cover" />
           </button>
-          <div className="text-xs text-gray-600">
-            <p className="font-semibold text-green-700">✅ 증빙이 올라와 있어요</p>
+          <div className="text-xs text-slate-600">
+            <p className="font-semibold text-green-700"><CircleCheck className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />증빙이 올라와 있어요</p>
             {uploadedAt && (
               <p>
                 {formatDateTime(uploadedAt)} · {uploaderName ?? "알 수 없음"}
               </p>
             )}
-            <p className="text-gray-400">사진을 누르면 크게 볼 수 있어요.</p>
+            <p className="text-slate-400">사진을 누르면 크게 볼 수 있어요.</p>
           </div>
         </div>
       ) : (
-        <p className="rounded-xl bg-gray-50 p-3 text-center text-xs text-gray-500">아직 올라온 증빙이 없어요.</p>
+        <p className="rounded-xl bg-slate-50 p-3 text-center text-xs text-slate-500">아직 올라온 증빙이 없어요.</p>
       )}
 
       {canUpload && (
         <label className={`btn-outline w-full cursor-pointer ${uploading ? "pointer-events-none opacity-60" : ""}`}>
-          {uploading ? "올리는 중…" : imageUrl ? "🔄 다른 사진으로 바꾸기" : "📤 증빙 사진 올리기"}
+          {uploading ? "올리는 중…" : imageUrl ? <><RefreshCw className="h-4 w-4" aria-hidden />다른 사진으로 바꾸기</> : <><Upload className="h-4 w-4" aria-hidden />증빙 사진 올리기</>}
           <input
             type="file"
             accept="image/*"
@@ -106,7 +107,7 @@ export default function LandlordProof({
           />
         </label>
       )}
-      {error && <p className="text-xs font-semibold text-red-600">⚠️ {error}</p>}
+      {error && <p className="text-xs font-semibold text-red-600"><TriangleAlert className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />{error}</p>}
 
       {zoom && imageUrl && (
         <div
@@ -122,7 +123,7 @@ export default function LandlordProof({
             onClick={() => setZoom(false)}
             className="absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1 text-sm font-bold"
           >
-            ✕ 닫기
+            <X className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />닫기
           </button>
         </div>
       )}

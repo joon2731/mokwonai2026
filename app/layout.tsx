@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko">
       <body className="min-h-dvh antialiased">
-        <div className="mx-auto min-h-dvh max-w-md bg-gray-50 pb-20 shadow-sm">
+        <div className="mx-auto min-h-dvh max-w-md bg-slate-50 pb-20 shadow-sm">
           {isSupabaseConfigured ? children : <SetupNotice />}
         </div>
         <TabBar />

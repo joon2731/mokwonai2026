@@ -1,3 +1,4 @@
+import { ArrowLeftRight, Heart, ShieldCheck, UserRound, Wrench } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/supabase/server";
@@ -36,14 +37,14 @@ export default async function MePage() {
 
       <section className="card space-y-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-2xl">👤</div>
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600"><UserRound className="h-6 w-6" aria-hidden /></div>
           <div>
             <p className="font-bold">{profile.nickname}</p>
             {/* 인증은 사람이 아니라 매물 단위: 인증된 매물 수만 보여준다 */}
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-slate-500">
               실거주 인증된 매물 <b className="text-green-700">{verifiedCount}개</b>
             </p>
-            <p className="text-xs text-gray-500">{user.email}</p>
+            <p className="text-xs text-slate-500">{user.email}</p>
           </div>
         </div>
         <form action={updateNickname} className="flex gap-2">
@@ -52,21 +53,26 @@ export default async function MePage() {
         </form>
       </section>
 
-      <section className="grid grid-cols-3 gap-2 text-center text-sm font-semibold">
-        <Link href="/favorites" className="card p-3">
-          ♡<br />찜 목록
-        </Link>
-        <Link href="/me/verify" className="card p-3">
-          🪪<br />실거주 인증
-        </Link>
-        <Link href="/handovers" className="card p-3">
-          🔑<br />교대 진행
-        </Link>
+      <section className="grid grid-cols-3 gap-2 text-center text-sm font-semibold text-slate-700">
+        {(
+          [
+            { href: "/favorites", label: "찜 목록", Icon: Heart, tone: "bg-rose-50 text-rose-500" },
+            { href: "/me/verify", label: "실거주 인증", Icon: ShieldCheck, tone: "bg-emerald-50 text-emerald-600" },
+            { href: "/handovers", label: "교대 진행", Icon: ArrowLeftRight, tone: "bg-blue-50 text-blue-600" },
+          ] as const
+        ).map(({ href, label, Icon, tone }) => (
+          <Link key={href} href={href} className="card flex flex-col items-center gap-1.5 p-3 transition hover:border-slate-300">
+            <span className={`flex h-10 w-10 items-center justify-center rounded-full ${tone}`}>
+              <Icon className="h-5 w-5" aria-hidden />
+            </span>
+            {label}
+          </Link>
+        ))}
       </section>
 
       {profile.role === "admin" && (
         <Link href="/admin" className="btn-outline w-full">
-          🛠 관리자 페이지
+          <Wrench className="h-4 w-4" aria-hidden />관리자 페이지
         </Link>
       )}
 
@@ -74,7 +80,7 @@ export default async function MePage() {
         <div className="flex items-center justify-between">
           <h2 className="font-bold">내 매물 {listings.length}개</h2>
           {quotaFull ? (
-            <span className="text-sm font-bold text-gray-400">+ 방 내놓기</span>
+            <span className="text-sm font-bold text-slate-400">+ 방 내놓기</span>
           ) : (
             <Link href="/listings/new" className="text-sm font-bold text-brand-600">
               + 방 내놓기
@@ -93,11 +99,11 @@ export default async function MePage() {
             {Array.from({ length: MAX_ACTIVE_LISTINGS }).map((_, i) => (
               <span
                 key={i}
-                className={`h-2.5 flex-1 rounded-full ${i < activeCount ? (quotaFull ? "bg-amber-400" : "bg-brand-500") : "bg-gray-200"}`}
+                className={`h-2.5 flex-1 rounded-full ${i < activeCount ? (quotaFull ? "bg-amber-400" : "bg-brand-500") : "bg-slate-200"}`}
               />
             ))}
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-slate-500">
             {quotaFull
               ? "슬롯을 모두 사용 중이에요. 교대가 완료되면 다시 등록할 수 있어요."
               : `실거주자 보호를 위해 인증 심사 중·공개 중·교대 중인 매물은 계정당 ${MAX_ACTIVE_LISTINGS}개까지예요.`}
@@ -105,14 +111,14 @@ export default async function MePage() {
         </div>
         {listings.map((l) => (
           <div key={l.id} className="space-y-1">
-            <p className="px-1 text-xs font-semibold text-gray-500">{LISTING_STATUS_LABEL[l.status]}</p>
+            <p className="px-1 text-xs font-semibold text-slate-500">{LISTING_STATUS_LABEL[l.status]}</p>
             <ListingCard listing={l} />
           </div>
         ))}
       </section>
 
       <form action={logout}>
-        <button className="w-full py-3 text-sm text-gray-400 underline">로그아웃</button>
+        <button className="w-full py-3 text-sm text-slate-400 underline">로그아웃</button>
       </form>
     </main>
   );

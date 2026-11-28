@@ -1,3 +1,4 @@
+import { ChevronLeft, X } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import ListingForm from "@/components/ListingForm";
@@ -25,7 +26,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
     <main className="space-y-4 p-4">
       <header className="flex items-center gap-2">
         <Link href={`/listings/${id}`} className="text-xl">
-          ←
+          <ChevronLeft className="h-6 w-6" aria-hidden />
         </Link>
         <h1 className="text-xl font-extrabold">매물 수정</h1>
       </header>
@@ -40,7 +41,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
                 <input type="hidden" name="listingId" value={id} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={photoUrl(p.storage_path)} alt="" className="aspect-square rounded-lg object-cover" />
-                <button className="absolute right-1 top-1 rounded-full bg-black/60 px-1.5 text-xs text-white">✕</button>
+                <button className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white" aria-label="사진 삭제"><X className="h-3.5 w-3.5" aria-hidden /></button>
               </form>
             ))}
           </div>

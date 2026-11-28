@@ -94,10 +94,10 @@ export default function ChatRoom({
 
   return (
     <>
-      <div className="flex-1 space-y-2 overflow-y-auto bg-gray-50 p-3">
+      <div className="flex-1 space-y-2 overflow-y-auto bg-slate-50 p-3">
         {messages.length === 0 && (
-          <p className="pt-10 text-center text-sm text-gray-400">
-            첫 메시지를 보내 보세요 👋
+          <p className="pt-10 text-center text-sm text-slate-400">
+            첫 메시지를 보내 보세요
             <br />
             <span className="text-xs">방 상태, 입주 가능일, 집주인 협의 여부 등을 물어보면 좋아요.</span>
           </p>
@@ -138,7 +138,7 @@ const MessageList = memo(function MessageList({ messages, me }: { messages: Mess
             >
               {m.body}
             </p>
-            <span className="shrink-0 text-[10px] text-gray-400">
+            <span className="shrink-0 text-[10px] text-slate-400">
               {mine && m.read_at && <span className="block text-brand-600">읽음</span>}
               {formatDateTime(m.created_at)}
             </span>

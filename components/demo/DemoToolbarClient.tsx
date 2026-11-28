@@ -1,5 +1,6 @@
 "use client";
 
+import { Building2, CircleCheck, Clapperboard, UserRound, Wrench, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { demoApproveListing, demoLogin } from "@/app/demo/actions";
@@ -28,9 +29,9 @@ export default function DemoToolbarClient(props: Props) {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "시연 모드 닫기" : "시연 모드 열기"}
         title={props.currentNickname ? `시연: ${props.currentNickname}` : "시연 모드"}
-        className="flex flex-col items-center gap-1 rounded-l-xl bg-gray-900/90 px-1.5 py-2.5 text-[11px] font-bold text-white shadow-lg [writing-mode:vertical-rl]"
+        className="flex flex-col items-center gap-1 rounded-l-xl bg-slate-900/90 px-1.5 py-2.5 text-[11px] font-bold text-white shadow-lg [writing-mode:vertical-rl]"
       >
-        <span className="[writing-mode:horizontal-tb]">🎬</span>
+        <Clapperboard className="h-4 w-4" aria-hidden />
         {open ? "닫기" : "시연"}
       </button>
     </div>
@@ -51,27 +52,27 @@ function DemoPanel({ currentEmail, currentNickname, isAdmin, onClose }: Props & 
   const currentPath = pathname + (searchParams.size ? `?${searchParams.toString()}` : "");
 
   return (
-    <div className="max-h-[70dvh] w-64 max-w-[calc(100vw-3rem)] space-y-3 overflow-y-auto rounded-2xl border border-gray-200 bg-white/95 p-3 text-sm shadow-xl backdrop-blur">
+    <div className="max-h-[70dvh] w-64 max-w-[calc(100vw-3rem)] space-y-3 overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-3 text-sm shadow-xl backdrop-blur">
       <div className="flex items-center justify-between">
-        <p className="font-extrabold">🎬 시연 모드</p>
-        <button type="button" onClick={onClose} className="text-gray-400" aria-label="닫기">
-          ✕
+        <p className="flex items-center gap-1.5 font-extrabold"><Clapperboard className="h-4 w-4" aria-hidden />시연 모드</p>
+        <button type="button" onClick={onClose} className="text-slate-400" aria-label="닫기">
+          <X className="h-4 w-4" aria-hidden />
         </button>
       </div>
 
-      <p className="rounded-lg bg-gray-50 px-2 py-1.5 text-xs">
+      <p className="rounded-lg bg-slate-50 px-2 py-1.5 text-xs">
         현재:{" "}
         {currentEmail ? (
           <b>
             {currentNickname} {isAdmin && "(관리자)"}
           </b>
         ) : (
-          <span className="text-gray-500">로그인 안 함</span>
+          <span className="text-slate-500">로그인 안 함</span>
         )}
       </p>
 
       <div className="space-y-1">
-        <p className="text-xs font-semibold text-gray-500">원클릭 계정 전환</p>
+        <p className="text-xs font-semibold text-slate-500">원클릭 계정 전환</p>
         <div className="grid grid-cols-3 gap-1">
           {DEMO_ACCOUNTS.map((a) => {
             const active = a.email === currentEmail;
@@ -88,10 +89,10 @@ function DemoPanel({ currentEmail, currentNickname, isAdmin, onClose }: Props & 
                   });
                 }}
                 className={`rounded-lg border px-1 py-1.5 text-xs leading-tight ${
-                  active ? "border-brand-500 bg-brand-50 font-bold text-brand-700" : "border-gray-200 bg-white"
+                  active ? "border-brand-500 bg-brand-50 font-bold text-brand-700" : "border-slate-200 bg-white"
                 }`}
               >
-                <span className="block text-base">{a.icon}</span>
+                <AccountIcon kind={a.icon} />
                 {a.label}
               </button>
             );
@@ -100,7 +101,7 @@ function DemoPanel({ currentEmail, currentNickname, isAdmin, onClose }: Props & 
       </div>
 
       <div className="space-y-1">
-        <p className="text-xs font-semibold text-gray-500">시연 단축 기능</p>
+        <p className="text-xs font-semibold text-slate-500">시연 단축 기능</p>
         <button
           type="button"
           disabled={pending || !listingId}
@@ -116,15 +117,20 @@ function DemoPanel({ currentEmail, currentNickname, isAdmin, onClose }: Props & 
           }}
           className="btn-primary w-full py-2 text-xs"
         >
-          ✅ 이 매물 즉시 관리자 승인
+          <CircleCheck className="h-3.5 w-3.5" aria-hidden />이 매물 즉시 관리자 승인
         </button>
-        {!listingId && <p className="text-[11px] text-gray-400">매물 상세나 인증 화면에서 쓸 수 있어요.</p>}
+        {!listingId && <p className="text-[11px] text-slate-400">매물 상세나 인증 화면에서 쓸 수 있어요.</p>}
       </div>
 
-      {pending && <p className="text-xs text-gray-500">처리 중…</p>}
+      {pending && <p className="text-xs text-slate-500">처리 중…</p>}
       {message && (
         <p className={`text-xs font-semibold ${message.ok ? "text-green-700" : "text-red-600"}`}>{message.text}</p>
       )}
     </div>
   );
+}
+
+function AccountIcon({ kind }: { kind: "owner" | "seeker" | "admin" }) {
+  const Icon = kind === "owner" ? Building2 : kind === "seeker" ? UserRound : Wrench;
+  return <Icon className="mx-auto mb-0.5 h-4 w-4" aria-hidden />;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { PenLine, Trash2, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -133,12 +134,12 @@ export default function MaskingImageInput({
       )}
 
       <div className={img ? "space-y-2" : "hidden"}>
-        <p className="text-xs text-gray-600">
-          ✍️ 주민등록번호 뒷자리, 계좌번호 등 <b>가릴 부분을 손가락이나 마우스로 드래그</b>하면 검은 상자로 가려져요.
+        <p className="text-xs text-slate-600">
+          <PenLine className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />주민등록번호 뒷자리, 계좌번호 등 <b>가릴 부분을 손가락이나 마우스로 드래그</b>하면 검은 상자로 가려져요.
         </p>
         <canvas
           ref={canvasRef}
-          className="w-full touch-none rounded-xl border border-gray-200 bg-gray-100"
+          className="w-full touch-none rounded-xl border border-slate-200 bg-slate-100"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
             start.current = toCanvas(e);
@@ -162,7 +163,7 @@ export default function MaskingImageInput({
             disabled={rects.length === 0}
             onClick={() => setRects((prev) => prev.slice(0, -1))}
           >
-            ↩ 되돌리기
+            <Undo2 className="h-3.5 w-3.5" aria-hidden />되돌리기
           </button>
           <button
             type="button"
@@ -170,9 +171,9 @@ export default function MaskingImageInput({
             disabled={rects.length === 0}
             onClick={() => setRects([])}
           >
-            🗑 초기화
+            <Trash2 className="h-3.5 w-3.5" aria-hidden />초기화
           </button>
-          <span className="text-xs text-gray-500">가린 곳 {rects.length}개</span>
+          <span className="text-xs text-slate-500">가린 곳 {rects.length}개</span>
         </div>
       </div>
     </div>

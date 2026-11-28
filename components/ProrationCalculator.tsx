@@ -1,5 +1,6 @@
 "use client";
 
+import { Calculator, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { DealType } from "@/lib/types";
 import { kstToday, toDateString } from "@/lib/format";
@@ -48,7 +49,7 @@ export default function ProrationCalculator({
 
   return (
     <details className="card">
-      <summary className="cursor-pointer font-bold">🧮 월세·관리비 일할 계산기</summary>
+      <summary className="flex cursor-pointer items-center gap-1.5 font-bold"><Calculator className="h-4 w-4 text-slate-500" aria-hidden />월세·관리비 일할 계산기</summary>
       <div className="mt-3 space-y-3 text-sm">
         <div className="grid grid-cols-3 gap-2">
           <label className="col-span-3 block">
@@ -71,19 +72,19 @@ export default function ProrationCalculator({
 
         {result && (
           <>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-slate-500">
               {result.month}월은 {result.r.daysInMonth}일 · 양도인 {result.r.ownerDays}일 (1일~입주 전날) / 입주자{" "}
               {result.r.seekerDays}일 (입주일~말일)
             </p>
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-xs text-gray-500">
+                <tr className="text-xs text-slate-500">
                   <th className="text-left font-normal"></th>
                   <th className="text-right font-normal">양도인 부담</th>
                   <th className="text-right font-normal">입주자 부담</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-slate-100">
                 <tr>
                   <td className="py-1.5">월세</td>
                   <td className="text-right">{won(result.r.owner)}</td>
@@ -101,8 +102,8 @@ export default function ProrationCalculator({
                 </tr>
               </tbody>
             </table>
-            <p className="rounded-xl bg-gray-50 p-2 text-xs leading-relaxed text-gray-600">
-              💰 보증금 {deposit.toLocaleString()}만원:{" "}
+            <p className="rounded-xl bg-slate-50 p-2 text-xs leading-relaxed text-slate-600">
+              <Wallet className="mr-1 inline-block h-4 w-4 align-[-3px]" aria-hidden />보증금 {deposit.toLocaleString()}만원:{" "}
               {dealType === "transfer"
                 ? "계약 승계라서 새 입주자는 집주인에게 보증금을 내고, 집주인이 양도인에게 기존 보증금을 돌려줘요."
                 : "전대라서 새 입주자가 양도인(기존 세입자)에게 보증금을 내요. 반환 시기와 방법을 전대차 계약서에 꼭 적으세요."}
