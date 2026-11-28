@@ -49,7 +49,7 @@ export function HomeSkeleton() {
         </div>
         <Bar className="h-10 w-24 rounded-xl" />
       </header>
-      <Bar className="h-[58px] w-full rounded-2xl" />
+      <Bar className="h-[92px] w-full rounded-2xl" />
       <Bar className="h-[260px] w-full rounded-2xl" />
       <div className="space-y-2">
         <Bar className="h-4 w-24" />

@@ -78,3 +78,18 @@ export const ROOM_OPTIONS = [
   "엘리베이터",
   "반려동물 가능",
 ];
+
+/**
+ * 살림살이 바통: 기존 세입자가 두고 가는(무상·저가) 살림.
+ * 별도 컬럼 없이 listings.options(jsonb 문자열 배열)에 같이 저장하고, 이 목록에 있는 값만 '살림 인계'로 구분한다.
+ */
+export const HANDOVER_ITEMS = [
+  "행거/수납장 무상 인계",
+  "전자레인지 무상 인계",
+  "암막커튼/침구 인계",
+  "책상/의자 무상 인계",
+  "소형 가전 저가 양도",
+  "인터넷/와이파이 승계 가능",
+];
+
+export const isHandoverItem = (o: string) => HANDOVER_ITEMS.includes(o);

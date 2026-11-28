@@ -14,9 +14,13 @@ export interface MapPoint {
   id: string;
   lat: number;
   lng: number;
-  /** 지도 핀에 쓰는 짧은 가격표 */
+  /** 지도 핀에 쓰는 짧은 가격표 ("500만 / 45만") */
   label: string;
   verified?: boolean;
+  /** 있으면 2단 핀: 위 [승계|전대] N개월 + 아래 가격 */
+  deal?: "transfer" | "sublease";
+  /** 2단 핀 윗줄에 쓰는 잔여 기간 ("4개월") */
+  months?: string;
   /** 핀을 눌렀을 때 지도 아래에 뜨는 미리보기 카드 내용 (없으면 미리보기 없음) */
   preview?: {
     title: string;
@@ -53,12 +57,25 @@ const escapeHtml = (s: string) =>
 
 // 같은 가격표 아이콘은 한 번만 만들어 재사용 (마커 DOM 교체를 줄인다)
 const iconCache = new Map<string, L.DivIcon>();
-function priceIcon(label: string, verified?: boolean, selected?: boolean) {
-  const key = `${verified ? 1 : 0}${selected ? 1 : 0}|${label}`;
+function priceIcon(p: MapPoint, selected?: boolean) {
+  const key = `${p.verified ? 1 : 0}${selected ? 1 : 0}|${p.deal ?? ""}|${p.months ?? ""}|${p.label}`;
   let icon = iconCache.get(key);
   if (!icon) {
-    const cls = ["price-marker", verified && "verified", selected && "selected"].filter(Boolean).join(" ");
-    icon = L.divIcon({ html: `<span class="${cls}">${escapeHtml(label)}</span>`, className: "", iconSize: [0, 0] });
+    let html: string;
+    if (p.deal) {
+      // 2단 말풍선: [승계] 4개월 / 500만 / 45만
+      const cls = ["baton-pin", p.deal, selected && "selected"].filter(Boolean).join(" ");
+      const tag = p.deal === "transfer" ? "승계" : "전대";
+      html =
+        `<span class="${cls}">` +
+        `<span class="baton-pin-top"><b>${tag}</b>${escapeHtml(p.months ?? "")}</span>` +
+        `<span class="baton-pin-body">${p.verified ? '<i class="baton-pin-dot" title="실거주 인증"></i>' : ""}${escapeHtml(p.label)}</span>` +
+        `</span>`;
+    } else {
+      const cls = ["price-marker", p.verified && "verified", selected && "selected"].filter(Boolean).join(" ");
+      html = `<span class="${cls}">${escapeHtml(p.label)}</span>`;
+    }
+    icon = L.divIcon({ html, className: "", iconSize: [0, 0] });
     iconCache.set(key, icon);
   }
   return icon;
@@ -163,14 +180,14 @@ function PriceClusterLayer({
   }, [map]);
 
   // 매물 목록이 바뀔 때만 마커를 다시 만든다
-  const key = points.map((p) => `${p.id}:${p.lat}:${p.lng}:${p.label}:${p.verified ? 1 : 0}`).join("|");
+  const key = points.map((p) => `${p.id}:${p.lat}:${p.lng}:${p.label}:${p.verified ? 1 : 0}:${p.deal ?? ""}:${p.months ?? ""}`).join("|");
   useEffect(() => {
     const group = groupRef.current;
     if (!group) return;
     group.clearLayers();
     markersRef.current.clear();
     const markers = points.map((p) => {
-      const marker = L.marker([p.lat, p.lng], { icon: priceIcon(p.label, p.verified) });
+      const marker = L.marker([p.lat, p.lng], { icon: priceIcon(p) });
       marker.on("click", (e) => {
         L.DomEvent.stopPropagation(e);
         onSelectRef.current?.(p.id);
@@ -186,7 +203,7 @@ function PriceClusterLayer({
   useEffect(() => {
     markersRef.current.forEach(({ marker, point }, id) => {
       const selected = id === selectedId;
-      marker.setIcon(priceIcon(point.label, point.verified, selected));
+      marker.setIcon(priceIcon(point, selected));
       marker.setZIndexOffset(selected ? 1000 : 0);
     });
   }, [selectedId, key]);
@@ -307,7 +324,7 @@ function LeafletMap({
 type MapProps = Parameters<typeof LeafletMap>[0];
 
 const pointsKey = (ps: MapPoint[] = []) =>
-  ps.map((p) => `${p.id}:${p.lat}:${p.lng}:${p.label}:${p.verified ? 1 : 0}:${p.preview?.title ?? ""}`).join("|");
+  ps.map((p) => `${p.id}:${p.lat}:${p.lng}:${p.label}:${p.verified ? 1 : 0}:${p.deal ?? ""}:${p.months ?? ""}:${p.preview?.title ?? ""}`).join("|");
 const campusKey = (c?: CampusFocus | null) => (c ? `${c.name}:${c.lat}:${c.lng}:${c.radius}` : "");
 
 /**

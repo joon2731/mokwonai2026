@@ -5,7 +5,7 @@ import { startTransition, useActionState, useMemo, useState } from "react";
 import MapView from "@/components/map/Map";
 import DealTypeWizard from "@/components/DealTypeWizard";
 import { saveListing, type FormState } from "@/app/listings/actions";
-import { ROOM_OPTIONS, ROOM_TYPES, type Listing } from "@/lib/types";
+import { HANDOVER_ITEMS, ROOM_OPTIONS, ROOM_TYPES, type Listing } from "@/lib/types";
 import { remainingLabel } from "@/lib/format";
 import { SHORT_LEASE_DAYS, SHORT_LEASE_MESSAGE, daysUntil, scheduleError } from "@/lib/validators/listing";
 
@@ -233,6 +233,23 @@ export default function ListingForm({
         <h2 className="font-bold">6. 옵션</h2>
         <div className="grid grid-cols-3 gap-2 text-sm">
           {ROOM_OPTIONS.map((o) => (
+            <label key={o} className="flex items-center gap-1.5">
+              <input type="checkbox" name="options" value={o} defaultChecked={listing?.options?.includes(o)} />
+              {o}
+            </label>
+          ))}
+        </div>
+      </section>
+
+      <section className="card space-y-3 border-violet-200">
+        <div>
+          <h2 className="font-bold">살림살이 바통 (선택)</h2>
+          <p className="text-xs text-slate-500">
+            두고 가는 가구·가전이 있으면 골라 주세요. 매물에 <b className="text-violet-700">살림 무상 인계</b> 배지가 붙어요.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-2 text-sm">
+          {HANDOVER_ITEMS.map((o) => (
             <label key={o} className="flex items-center gap-1.5">
               <input type="checkbox" name="options" value={o} defaultChecked={listing?.options?.includes(o)} />
               {o}

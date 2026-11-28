@@ -56,6 +56,83 @@ h3 {
   transform: translate(-50%, -50%) scale(1.1);
   box-shadow: 0 4px 12px rgb(15 23 42 / 0.4);
 }
+/* 2단 바통 핀: 위 [승계|전대] 잔여 기간, 아래 가격 */
+.baton-pin {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 10px;
+  border: 2px solid white;
+  background: white;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.28);
+  white-space: nowrap;
+  line-height: 1.15;
+  text-align: center;
+  /* 말풍선 꼬리 끝이 좌표에 오도록 */
+  transform: translate(-50%, calc(-100% - 6px));
+  position: relative;
+  overflow: visible;
+  transition: transform 0.12s ease;
+}
+.baton-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: white;
+  border-bottom: 0;
+}
+.baton-pin-top {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 600;
+  color: white;
+  border-radius: 8px 8px 0 0;
+}
+.baton-pin-top b {
+  font-weight: 800;
+}
+.baton-pin.transfer .baton-pin-top {
+  background: var(--color-blue-600);
+}
+.baton-pin.sublease .baton-pin-top {
+  background: var(--color-amber-600);
+}
+.baton-pin-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 2px 7px 3px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--color-slate-900);
+  border-radius: 0 0 8px 8px;
+}
+.baton-pin-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #059669;
+}
+/* 고른 핀: 본문을 진하게 + 살짝 크게 */
+.baton-pin.selected {
+  transform: translate(-50%, calc(-100% - 6px)) scale(1.12);
+  box-shadow: 0 6px 16px rgb(15 23 42 / 0.45);
+  border-color: var(--color-slate-900);
+  background: var(--color-slate-900);
+}
+.baton-pin.selected::after {
+  border-top-color: var(--color-slate-900);
+}
+.baton-pin.selected .baton-pin-body {
+  color: white;
+}
 /* 겹친 매물 묶음 (숫자 원) */
 .cluster-marker {
   display: inline-flex;

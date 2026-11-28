@@ -5,6 +5,13 @@ import { useState, useTransition } from "react";
 import { ChevronDown, GraduationCap, SlidersHorizontal } from "lucide-react";
 import { DEFAULT_RADIUS, RADIUS_OPTIONS, UNIVERSITIES } from "@/lib/universities";
 
+/** 대학가 학기 빠른 칩 → 남은 기간(remaining) 필터 값 */
+const SEMESTER_CHIPS = [
+  { value: "0-2", label: "방학 단기 ~2개월" },
+  { value: "3-6", label: "한 학기 3~6개월" },
+  { value: "6+", label: "장기 잔여 6개월+" },
+] as const;
+
 /** 상세 필터로 쓰는 URL 쿼리 키 (학교·반경은 위쪽 줄에서 따로 다룬다) */
 const DETAIL_KEYS = ["deal", "maxDeposit", "maxRent", "remaining", "availableBy", "verified"] as const;
 
@@ -56,6 +63,14 @@ export default function HomeFilterPanel() {
     }
     navigate(params);
     setOpen(false);
+  }
+
+  /** 학기 칩: 누르면 남은 기간 필터 적용, 이미 켜진 칩을 다시 누르면 해제 */
+  function toggleSemester(value: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (params.get("remaining") === value) params.delete("remaining");
+    else params.set("remaining", value);
+    navigate(params);
   }
 
   /** 상세 필터만 초기화 (선택한 학교·반경은 유지) */
@@ -129,6 +144,26 @@ export default function HomeFilterPanel() {
         </div>
       )}
 
+      {/* 대학가 학기 빠른 칩 (남은 기간 필터와 연결) */}
+      <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="group" aria-label="학기 기간 빠른 선택">
+        {SEMESTER_CHIPS.map((c) => {
+          const active = get("remaining") === c.value;
+          return (
+            <button
+              key={c.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => toggleSemester(c.value)}
+              className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
+                active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-slate-50 text-slate-600"
+              }`}
+            >
+              {c.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* 상세 필터 (접이식) */}
       {open && (
         <form
@@ -161,9 +196,11 @@ export default function HomeFilterPanel() {
             <span className="label">남은 기간</span>
             <select name="remaining" defaultValue={get("remaining")} className="input py-2">
               <option value="">전체</option>
+              <option value="0-2">방학 단기 ~2개월</option>
               <option value="1-3">1~3개월</option>
               <option value="3-6">3~6개월</option>
               <option value="6-12">6~12개월</option>
+              <option value="6+">6개월 이상</option>
               <option value="12+">1년 이상</option>
             </select>
           </label>

@@ -12,7 +12,10 @@ import { distanceLabel, formatDistance, haversineMeters } from "@/lib/geo";
 
 type SP = Record<string, string | undefined>;
 
+// 남은 기간 필터 [최소, 최대) 개월. 0-2·3-6·6+ 는 대학가 학기 빠른 칩에서도 쓴다.
 const REMAINING: Record<string, [number, number]> = {
+  "0-2": [0, 3], // 방학 단기 ~2개월
+  "6+": [6, 1200], // 장기 잔여 6개월+
   "1-3": [1, 3],
   "3-6": [3, 6],
   "6-12": [6, 12],
@@ -69,7 +72,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </header>
 
       {/* 학교 선택 + 반경 + 상세 필터를 하나로 묶은 패널 (값은 모두 URL 쿼리에 저장) */}
-      <Suspense fallback={<div className="card h-[58px] animate-pulse bg-slate-100" />}>
+      <Suspense fallback={<div className="card h-[92px] animate-pulse bg-slate-100" />}>
         <HomeFilterPanel />
       </Suspense>
 
@@ -78,8 +81,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           id: l.id,
           lat: l.lat,
           lng: l.lng,
-          label: `${formatManwon(l.deposit)}/${l.monthly_rent}`,
+          label: `${formatManwon(l.deposit)} / ${formatManwon(l.monthly_rent)}`,
           verified: l.verified,
+          // 2단 핀 윗줄: [승계|전대] 잔여 기간
+          deal: l.deal_type,
+          months: remainingBadge(l.lease_end_date).replace(/^잔여 /, ""),
           // 핀을 누르면 지도 아래에 뜨는 미리보기 카드
           preview: {
             title: l.title,

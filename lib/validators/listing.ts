@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ROOM_OPTIONS, ROOM_TYPES } from "@/lib/types";
+import { HANDOVER_ITEMS, ROOM_OPTIONS, ROOM_TYPES } from "@/lib/types";
 import { kstToday } from "@/lib/format";
 
 const AVAILABLE_BEFORE_END_MESSAGE = "입주 가능일은 계약 만료일보다 이전이어야 해요.";
@@ -28,7 +28,7 @@ export const listingSchema = z
     available_from: date,
     area_m2: optionalNumber.refine((v) => v === null || (v > 0 && v < 1000), "면적을 확인해 주세요"),
     floor: optionalNumber.refine((v) => v === null || (Number.isInteger(v) && v > -5 && v < 100), "층을 확인해 주세요"),
-    options: z.array(z.enum(ROOM_OPTIONS as [string, ...string[]])).default([]),
+    options: z.array(z.enum([...ROOM_OPTIONS, ...HANDOVER_ITEMS] as [string, ...string[]])).default([]),
     landlord_consent: z.enum(["agreed", "not_yet"]),
   })
   .refine((v) => v.available_from < v.lease_end_date, {
